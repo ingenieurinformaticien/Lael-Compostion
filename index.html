@@ -1,0 +1,2998 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LAEL AZULEJOS — v14 : Patrones y Composición</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-global: #D8DCE2;
+    --bg-panel: #C4C9D1;
+    --bg-panel-alt: #CFD4DC;
+    --bg-input: #ECEFF3;
+    --border: #9AA2AE;
+    --border-dark: #788290;
+    --text: #1E2228;
+    --text-muted: #4A525E;
+    --accent: #1E2228;
+    --sel-color: #2563EB;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg-global);
+    color: var(--text);
+    font-family: 'Roboto Mono', monospace;
+    font-size: 11px;
+    line-height: 1.35;
+    font-variant-numeric: tabular-nums;
+    overflow: hidden;
+  }
+
+  .app {
+    display: grid;
+    grid-template-rows: 38px 1fr;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 10px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    gap: 10px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+
+  .brand-badge {
+    background: #1E2228;
+    color: #FFFFFF;
+    padding: 2px 6px;
+    border: 1px solid var(--border-dark);
+    font-weight: 700;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 4px;
+    height: 100%;
+    align-items: flex-end;
+  }
+
+  .tab-btn {
+    background: var(--bg-panel-alt);
+    border: 1px solid var(--border);
+    border-bottom: none;
+    padding: 6px 12px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+    height: 30px;
+  }
+
+  .tab-btn:hover { background: var(--bg-input); color: var(--text); }
+  .tab-btn.active {
+    background: #1E2228;
+    color: #FFFFFF;
+    font-weight: 700;
+    border-color: #1E2228;
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+
+  .stat-pill {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    padding: 2px 6px;
+  }
+
+  .workspace {
+    display: grid;
+    grid-template-columns: 350px 1fr;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .sidebar {
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .module {
+    background: var(--bg-panel-alt);
+    border: 1px solid var(--border);
+    padding: 7px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .module-title {
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: 10px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 3px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .module-title span.tag { color: var(--text-muted); font-weight: 500; text-transform: none; }
+
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .grid-wrap { display: flex; flex-wrap: wrap; gap: 4px; }
+
+  select, input[type="number"], input[type="color"] {
+    font-family: inherit;
+    font-size: 11px;
+    background: var(--bg-input);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 2px 5px;
+    height: 23px;
+    outline: none;
+  }
+
+  input[type="color"] { padding: 1px; width: 42px; cursor: pointer; }
+  input[type="checkbox"] { accent-color: #1E2228; cursor: pointer; }
+
+  .btn {
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 500;
+    background: var(--bg-input);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 4px 7px;
+    cursor: pointer;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .btn:hover:not(:disabled) { background: #FFF; border-color: var(--border-dark); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn.primary, .btn.active, .btn.dark-active {
+    background: #1E2228;
+    color: #FFFFFF;
+    border-color: #111;
+    font-weight: 700;
+  }
+  .btn.sm { padding: 2px 5px; font-size: 10px; }
+
+  .slots-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .tile-slot {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    padding: 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .tile-slot-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10px;
+    font-weight: 700;
+  }
+
+  .tile-preview-box {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background: #DCE0E6;
+    border: 1px dashed var(--border-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .tile-preview-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .tile-preview-box span { font-size: 9px; color: var(--text-muted); text-align: center; padding: 4px; }
+
+  .slot-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    font-size: 10px;
+  }
+
+  .slot-controls input[type="number"] { width: 48px; height: 20px; text-align: center; }
+
+  .main-area {
+    display: grid;
+    grid-template-rows: 1fr auto 42px;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .main-area.no-bottom {
+    grid-template-rows: 1fr 42px;
+  }
+
+  .stage {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 8px;
+    min-height: 0;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .stage.with-guide {
+    grid-template-columns: 1fr 290px;
+  }
+
+  .pattern-preview-box {
+    background: var(--bg-panel-alt);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .box-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 8px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    font-size: 10px;
+    font-weight: 700;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .canvas-wrap {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    padding: 16px;
+    user-select: none;
+    -webkit-user-select: none;
+    background-color: #D2D6DD;
+    background-image:
+      linear-gradient(to right, rgba(0,0,0,0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(0,0,0,0.035) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+
+  .canvas-wrap.center-flex {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 6px;
+    overflow: auto;
+  }
+
+  .canvas-wrap.pan-mode,
+  .canvas-wrap.pan-mode canvas {
+    cursor: grab !important;
+  }
+  .canvas-wrap.pan-mode.panning,
+  .canvas-wrap.pan-mode.panning canvas {
+    cursor: grabbing !important;
+  }
+
+  #frisePanLayer {
+    display: inline-block;
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+
+  canvas.main-cv {
+    display: block;
+    border: none;
+    box-shadow: none;
+    background: transparent;
+  }
+
+  canvas.pat-cv {
+    display: block;
+    border: 1px solid var(--border-dark);
+    box-shadow: 0 4px 18px rgba(0,0,0,0.14);
+    background: transparent;
+  }
+
+  canvas.editable {
+    cursor: crosshair;
+  }
+
+  .edit-hint {
+    font-size: 10px;
+    background: #FFFFFF;
+    color: #1E2228;
+    border: 1px solid #788290;
+    padding: 3px 8px;
+  }
+
+  .guide-box {
+    background: var(--bg-panel-alt);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .guide-list {
+    padding: 6px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+  }
+
+  .guide-item {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    padding: 5px 6px;
+    display: grid;
+    grid-template-columns: 36px 1fr auto;
+    gap: 6px;
+    align-items: center;
+    font-size: 10px;
+  }
+
+  .guide-num {
+    background: #1E2228;
+    color: #FFFFFF;
+    font-weight: 700;
+    text-align: center;
+    padding: 3px 0;
+  }
+
+  .guide-arrow {
+    font-size: 14px;
+    font-weight: 700;
+    padding: 2px 6px;
+    background: #FFFFFF;
+    border: 1px solid var(--border-dark);
+  }
+
+  .patterns-panel {
+    background: var(--bg-panel);
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    max-height: 225px;
+    min-height: 165px;
+  }
+
+  .subtabs-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 8px;
+    background: var(--bg-panel-alt);
+    border-bottom: 1px solid var(--border);
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .subtabs { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+
+  .subtab-btn {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    padding: 3px 8px;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+
+  .subtab-btn.active {
+    background: #1E2228;
+    color: #FFFFFF;
+    border-color: #1E2228;
+  }
+
+  .patterns-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+    gap: 6px;
+    padding: 6px 8px;
+    overflow-y: auto;
+    flex: 1;
+  }
+
+  .pat-card {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    padding: 3px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .pat-card:hover { border-color: var(--border-dark); background: #FFF; }
+  .pat-card.selected { border: 2px solid #1E2228; background: #FFFFFF; }
+  .pat-card canvas { width: 100%; height: auto; display: block; border: 1px solid rgba(0,0,0,0.15); }
+  .pat-meta { display: flex; justify-content: space-between; gap: 4px; font-size: 9px; color: var(--text-muted); overflow: hidden; white-space: nowrap; }
+  .pat-meta span:last-child { overflow: hidden; text-overflow: ellipsis; }
+
+  .export-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 10px;
+    background: var(--bg-panel);
+    border-top: 1px solid var(--border);
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .export-info { display: flex; gap: 10px; font-size: 10px; color: var(--text-muted); align-items: center; }
+  .export-info strong { color: var(--text); }
+  .export-actions { display: flex; gap: 6px; align-items: center; }
+
+  .imported-pats-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 110px;
+    overflow-y: auto;
+  }
+
+  .imported-pat-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    padding: 3px 6px;
+    font-size: 10px;
+    cursor: pointer;
+  }
+  .imported-pat-item.active {
+    background: #1E2228;
+    color: #FFFFFF;
+    border-color: #111;
+    font-weight: 700;
+  }
+
+  .placeholder-view {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 30px;
+  }
+
+  .placeholder-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    padding: 24px 32px;
+    max-width: 520px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .hidden { display: none !important; }
+  .warn-text { color: #8A2C2C; font-weight: 700; }
+  .ok-text { color: #1F6B35; font-weight: 700; }
+  .muted { color: var(--text-muted); font-size: 10px; }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 16px;
+  }
+  .modal-window {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-dark);
+    width: min(860px, 96vw);
+    max-height: 86vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 18px 50px rgba(0,0,0,0.35);
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    background: #1E2228;
+    color: #FFFFFF;
+    font-weight: 700;
+  }
+  .modal-tabs {
+    display: flex;
+    gap: 4px;
+    padding: 6px 10px 0;
+    background: var(--bg-panel-alt);
+    border-bottom: 1px solid var(--border);
+  }
+  .modal-body {
+    padding: 10px;
+    overflow-y: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .modal-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 10px;
+    background: var(--bg-panel-alt);
+    border-top: 1px solid var(--border);
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .lib-tiles-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 8px;
+  }
+  .lib-tile-card {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    padding: 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .lib-tile-card img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    display: block;
+    border: 1px solid rgba(0,0,0,0.12);
+  }
+  .lib-proj-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .lib-proj-item {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    padding: 7px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .btn.shortcuts-btn {
+    background: var(--sel-color);
+    color: #FFFFFF;
+    border-color: #1D4ED8;
+    font-weight: 700;
+  }
+  .btn.shortcuts-btn:hover:not(:disabled) {
+    background: #1D4ED8;
+    border-color: #1E40AF;
+  }
+  .shortcuts-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+  }
+  .shortcuts-table th, .shortcuts-table td {
+    border: 1px solid var(--border);
+    padding: 6px 8px;
+    text-align: left;
+  }
+  .shortcuts-table th {
+    background: var(--bg-panel-alt);
+    font-weight: 700;
+    font-size: 10px;
+    text-transform: uppercase;
+  }
+  .shortcuts-table tr:nth-child(even) td {
+    background: var(--bg-input);
+  }
+  .kbd {
+    display: inline-block;
+    background: #FFFFFF;
+    border: 1px solid var(--border-dark);
+    padding: 1px 5px;
+    font-weight: 700;
+    font-size: 10px;
+  }
+  .save-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #1F6B35;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">LAEL</span>
+      <span>AZULEJOS // v14</span>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tab2">02 // PATRONES FOTO</button>
+      <button class="tab-btn" data-tab="tab3">03 // COMPOSICIÓN</button>
+    </div>
+    <div class="topbar-right">
+      <span class="stat-pill" id="autoSavePill" title="Guardado automático local (IndexedDB)"><span class="save-dot"></span>Listo</span>
+      <button class="btn sm" id="openLibBtn" title="Biblioteca de azulejos y proyectos">▤ Biblioteca</button>
+      <button class="btn sm" id="exportJsonBtn" title="Guardar proyecto (.json) para Google Drive">↓ .JSON</button>
+      <button class="btn sm" id="importJsonBtn" title="Abrir proyecto (.json) desde Google Drive">↑ .JSON</button>
+      <input type="file" id="importJsonInput" accept=".json,application/json" class="hidden">
+      <button class="btn sm" id="undoBtn" title="Deshacer (Ctrl+Z)">↶ Ctrl+Z</button>
+      <button class="btn sm" id="redoBtn" title="Rehacer (Ctrl+Mayús+Z)">↷ Ctrl+Mayús+Z</button>
+      <span class="stat-pill" id="topContextPill">Patrones: 2×2</span>
+      <button class="btn sm shortcuts-btn" id="openShortcutsBtn" title="Atajos de teclado y ratón">? Atajos</button>
+    </div>
+  </header>
+
+  <!-- ==================== PESTAÑA 2 : PATRONES FOTO ==================== -->
+  <main class="workspace" id="tab2">
+    <aside class="sidebar">
+      <section class="module">
+        <div class="module-title">
+          <span>1. Azulejos del Patrón <span class="tag" id="patSlotCountTag">4 tipos</span></span>
+          <button class="btn sm" id="addPatSlotBtn">+ Azulejo</button>
+        </div>
+        <div class="slots-grid" id="patSlotsGrid"></div>
+        <div class="row">
+          <button class="btn sm" id="patClearBtn">Vaciar</button>
+        </div>
+      </section>
+
+      <section class="module">
+        <div class="module-title">2. Cuadrícula y Desfase <span class="tag">15×15 cm</span></div>
+        <div class="grid-3">
+          <button class="btn sm active" data-preset-grid="2x2">4 (2×2)</button>
+          <button class="btn sm" data-preset-grid="3x3">9 (3×3)</button>
+          <button class="btn sm" data-preset-grid="custom">Libre</button>
+        </div>
+        <div class="grid-2 hidden" id="customDimsRow">
+          <div class="row"><label>Cols</label><input type="number" id="gridCols" min="1" max="8" value="3" style="width:56px;"></div>
+          <div class="row"><label>Filas</label><input type="number" id="gridRows" min="1" max="8" value="2" style="width:56px;"></div>
+        </div>
+        <div class="row">
+          <label for="patOffsetSel">Desfase de filas</label>
+          <select id="patOffsetSel" style="width:165px;">
+            <option value="none" selected>Alineado (recto)</option>
+            <option value="odd">Filas pares desfasadas ½</option>
+            <option value="even">Filas impares desfasadas ½</option>
+            <option value="col-odd">Vertical: cols pares ½</option>
+            <option value="col-even">Vertical: cols impares ½</option>
+          </select>
+        </div>
+        <div class="row">
+          <span>Total: <strong id="totalSlotsLabel">4</strong></span>
+          <span id="quotaDiffLabel" class="ok-text">OK (4/4)</span>
+        </div>
+        <div class="row">
+          <button class="btn sm" id="autoFillQuotaBtn">Reparto auto</button>
+          <button class="btn sm primary" id="generatePatternsBtn">Generar patrones</button>
+        </div>
+      </section>
+
+      <section class="module">
+        <div class="module-title">3. Junta, Sentido y Guías</div>
+        <div class="row">
+          <label for="patGroutColor">Color de junta</label>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <input type="color" id="patGroutColor" value="#D8DCE2">
+            <select id="patGroutSize" style="width:98px;">
+              <option value="0">Sin junta</option>
+              <option value="2" selected>Fina (2 mm)</option>
+              <option value="3">3 mm</option>
+              <option value="4">4 mm</option>
+              <option value="5">Media (5 mm)</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <label for="rotModeSel">Rotaciones</label>
+          <select id="rotModeSel" style="width:165px;">
+            <option value="1">0° (fijo)</option>
+            <option value="2">0° / 180°</option>
+            <option value="4" selected>0° / 90° / 180° / 270°</option>
+          </select>
+        </div>
+        <div class="row">
+          <label><input type="checkbox" id="showNumbersCheck"> Números</label>
+          <label><input type="checkbox" id="showArrowsCheck"> Flechas</label>
+          <label><input type="checkbox" id="showTileLabelsCheck"> A/B/C/D</label>
+        </div>
+      </section>
+    </aside>
+
+    <section class="main-area">
+      <div class="stage" id="patStage">
+        <div class="pattern-preview-box">
+          <div class="box-header">
+            <span id="patternTitle">PATRÓN #1</span>
+            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+              <button class="btn sm hidden" id="saveCustomPatternBtn">+ Guardar en Propios</button>
+              <button class="btn sm" id="toggleEditModeBtn">✎ Crear / Editar</button>
+              <button class="btn sm primary" id="sendToFriseBtn">→ Enviar a Composición</button>
+              <button class="btn sm" id="toggleGuideBtn">☰ Guía de colocación</button>
+              <span id="patternDimsLabel" class="muted">30×30 cm</span>
+            </div>
+          </div>
+          <div class="canvas-wrap center-flex">
+            <canvas id="patternCanvas" class="pat-cv" width="460" height="460"></canvas>
+            <div id="editHintBar" class="edit-hint hidden">
+              Modo edición activo — pulsa <span class="kbd">? Atajos</span> para ver controles
+            </div>
+          </div>
+        </div>
+
+        <div class="guide-box hidden" id="patGuidePanel">
+          <div class="box-header">
+            <span>GUÍA DE COLOCACIÓN</span>
+            <button class="btn sm" id="closeGuideBtn">×</button>
+          </div>
+          <div class="guide-list" id="guideList"></div>
+        </div>
+      </div>
+
+      <div class="patterns-panel">
+        <div class="subtabs-bar">
+          <div class="subtabs">
+            <button class="subtab-btn active" data-subtab="all">Todos</button>
+            <button class="subtab-btn" data-subtab="geometric">Geométricos</button>
+            <button class="subtab-btn" data-subtab="random">Aleatorios</button>
+            <button class="subtab-btn" data-subtab="custom">Mis patrones (<span id="customCountSpan">0</span>)</button>
+            <button class="btn sm hidden" id="regenRandomBtn">↻ Nuevos aleatorios</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:5px;">
+            <span class="stat-pill" id="comboInfoPill">0 mostrados</span>
+            <button class="btn sm" id="prevPageBtn">&lt;</button>
+            <span id="pageText">1/1</span>
+            <button class="btn sm" id="nextPageBtn">&gt;</button>
+          </div>
+        </div>
+        <div class="patterns-grid" id="patternsGrid"></div>
+      </div>
+
+      <footer class="export-bar">
+        <div class="export-info">
+          <span>Medidas: <strong id="expRealSize">30×30 cm</strong></span>
+          <label>PNG:
+            <select id="patExportQuality" style="height:22px;font-size:10px;">
+              <option value="1" selected>Estándar (~300 KB)</option>
+              <option value="2">HD (~1 MB)</option>
+            </select>
+          </label>
+        </div>
+        <div class="export-actions">
+          <button class="btn" id="exportCsvBtn">CSV Colocación</button>
+          <button class="btn" id="exportGuidePngBtn">Exportar PNG</button>
+          <button class="btn primary" id="exportSvgGuideBtn">Exportar SVG</button>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <!-- ==================== PESTAÑA 3 : COMPOSICIÓN ==================== -->
+  <main class="workspace hidden" id="tab3">
+    <aside class="sidebar">
+      <section class="module">
+        <div class="module-title">
+          <span>1. Azulejos Composición <span class="tag" id="friseSlotCountTag">4 tipos</span></span>
+          <button class="btn sm" id="addFriseSlotBtn">+ Azulejo</button>
+        </div>
+        <div class="slots-grid" id="friseSlotsGrid"></div>
+        <div class="row">
+          <button class="btn sm" id="copyFromPatSlotsBtn">Copiar de Patrones</button>
+        </div>
+      </section>
+
+      <section class="module">
+        <div class="module-title">2. Dimensiones y Desfase <span class="tag">máx 80×40</span></div>
+        <div class="grid-2">
+          <div class="row"><label>Cols</label><input type="number" id="friseCols" min="2" max="80" value="20" style="width:60px;"></div>
+          <div class="row"><label>Filas</label><input type="number" id="friseRows" min="1" max="40" value="8" style="width:60px;"></div>
+        </div>
+        <div class="row">
+          <label for="friseOffsetSel">Desfase de filas</label>
+          <select id="friseOffsetSel" style="width:165px;">
+            <option value="none" selected>Alineado (recto)</option>
+            <option value="odd">Filas pares desfasadas ½</option>
+            <option value="even">Filas impares desfasadas ½</option>
+            <option value="col-odd">Vertical: cols pares ½</option>
+            <option value="col-even">Vertical: cols impares ½</option>
+          </select>
+        </div>
+        <div class="row">
+          <button class="btn sm" id="friseBuildBtn">Aplicar tamaño</button>
+          <span class="muted" id="friseSurfaceLabel">3.0×1.2 m (3.60 m²)</span>
+        </div>
+      </section>
+
+      <section class="module">
+        <div class="module-title">3. Patrones importados <span class="tag">clic = activar</span></div>
+        <div class="imported-pats-list" id="importedPatsList">
+          <div class="muted">Ningún patrón importado.</div>
+        </div>
+        <div class="grid-2">
+          <button class="btn sm primary" id="friseTileImportedBtn">Aplicar a todo</button>
+          <button class="btn sm" id="friseApplySelBtn">Aplicar a selección</button>
+        </div>
+      </section>
+
+      <section class="module">
+        <div class="module-title">4. Edición por lote <span class="tag">Esc = desel.</span></div>
+        <div class="row">
+          <span class="stat-pill" id="friseSelLabel">Selección: Ninguna</span>
+          <button class="btn sm" id="friseClearSelBtn">Deseleccionar</button>
+        </div>
+        <div class="row">
+          <button class="btn sm" id="friseSelAllBtn">Todo (Cmd+A)</button>
+          <button class="btn sm" id="friseSelRowBtn">Fila</button>
+          <button class="btn sm" id="friseSelColBtn">Columna</button>
+          <button class="btn sm" id="friseEraseBtn" title="Borrar selección (Tecla Supr / Retroceso)">Borrar</button>
+        </div>
+        <div class="grid-wrap" id="friseBatchTiles"></div>
+        <div class="grid-3">
+          <button class="btn sm" data-batch-rot="plus90">+90°</button>
+          <button class="btn sm" data-batch-rot="set0">0°</button>
+          <button class="btn sm" data-batch-rot="set180">180°</button>
+        </div>
+      </section>
+
+      <section class="module">
+        <div class="module-title">5. Junta y Vista</div>
+        <div class="row">
+          <label for="friseGroutColor">Color de junta</label>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <input type="color" id="friseGroutColor" value="#D8DCE2">
+            <select id="friseGroutSize" style="width:98px;">
+              <option value="0">Sin junta</option>
+              <option value="2" selected>Fina (2 mm)</option>
+              <option value="3">3 mm</option>
+              <option value="4">4 mm</option>
+              <option value="5">Media (5 mm)</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <label>Zoom</label>
+          <div style="display:flex;gap:3px;">
+            <button class="btn sm" id="friseZoomOutBtn">-</button>
+            <button class="btn sm" id="friseFitBtn">Vista completa</button>
+            <button class="btn sm" id="friseZoomInBtn">+</button>
+          </div>
+        </div>
+        <div class="row">
+          <label><input type="checkbox" id="frisePanModeCheck"> Mano (Espacio)</label>
+          <label><input type="checkbox" id="friseShowLabels"> Letras</label>
+          <label><input type="checkbox" id="friseShowArrows"> Flechas</label>
+        </div>
+        <div class="row">
+          <button class="btn sm" id="friseRepartoBtn" style="width:100%;" title="Colorea cada tipo de azulejo (A=azul, B=amarillo, C=verde, D=rojo...)">Reparto (colores por tipo)</button>
+        </div>
+      </section>
+    </aside>
+
+    <section class="main-area no-bottom">
+      <div class="stage" id="friseStage">
+        <div class="pattern-preview-box">
+          <div class="box-header">
+            <span id="friseTitle">COMPOSICIÓN (20×8)</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              
+              <button class="btn sm" id="friseToggleGuideBtn">☰ Resumen</button>
+            </div>
+          </div>
+          <div class="canvas-wrap" id="friseScrollWrap">
+            <div id="frisePanLayer">
+              <canvas id="friseCanvas" class="main-cv editable" width="880" height="352"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="guide-box hidden" id="friseGuidePanel">
+          <div class="box-header">
+            <span>AZULEJOS NECESARIOS</span>
+            <button class="btn sm" id="friseCloseGuideBtn">×</button>
+          </div>
+          <div class="guide-list" id="friseGuideList"></div>
+        </div>
+      </div>
+
+      <footer class="export-bar">
+        <div class="export-info">
+          <span>Superficie: <strong id="friseExpSize">3.60 m²</strong></span>
+          <span>Zoom: <strong id="friseZoomPct">100%</strong></span>
+        </div>
+        <div class="export-actions">
+          <label>Formato:
+            <select id="friseExportFmt" style="height:22px;font-size:10px;">
+              <option value="jpg" selected>JPEG ligero</option>
+              <option value="png">PNG optimizado</option>
+            </select>
+          </label>
+          <button class="btn" id="friseExportCsvBtn">CSV</button>
+          <button class="btn" id="friseExportPlanBtn" title="Exporta solo la cuadrícula, coordenadas discretas, tipo de azulejo y flechas de sentido, sin fotos">Plano colocador (JPG)</button>
+          <button class="btn primary" id="friseExportImgBtn">Exportar Imagen</button>
+        </div>
+      </footer>
+    </section>
+  </main>
+</div>
+
+<div class="modal-backdrop hidden" id="libModal">
+  <div class="modal-window">
+    <div class="modal-head">
+      <span>BIBLIOTECA Y PROYECTOS // LAEL</span>
+      <button class="btn sm" id="closeLibBtn">×</button>
+    </div>
+    <div class="modal-tabs">
+      <button class="subtab-btn active" data-libtab="projects">Proyectos guardados</button>
+      <button class="subtab-btn" data-libtab="tiles">Biblioteca de azulejos</button>
+      <button class="subtab-btn" data-libtab="patterns">Biblioteca de patrones</button>
+    </div>
+    <div class="modal-body" id="libProjectsPane">
+      <div class="row" style="justify-content:flex-start;gap:6px;flex-wrap:wrap;">
+        <span class="muted">Carpeta:</span>
+        <button class="btn sm active" data-projfolder="Todos">Todos</button>
+        <button class="btn sm" data-projfolder="Israel">Israel</button>
+        <button class="btn sm" data-projfolder="Oscar">Oscar</button>
+        <button class="btn sm" data-projfolder="Paul">Paul</button>
+      </div>
+      <div class="row" style="justify-content:flex-start;gap:6px;flex-wrap:wrap;">
+        <input type="text" id="projNameInput" placeholder="Nombre del proyecto (ej. Cocina Martín)" style="flex:1;min-width:180px;height:26px;">
+        <select id="projFolderSelect" style="height:26px;">
+          <option value="Israel">Israel</option>
+          <option value="Oscar">Oscar</option>
+          <option value="Paul">Paul</option>
+        </select>
+        <button class="btn primary" id="saveProjDbBtn">Guardar proyecto actual</button>
+      </div>
+      <div class="lib-proj-list" id="libProjectsList">
+        <div class="muted">No hay proyectos guardados aún.</div>
+      </div>
+    </div>
+    <div class="modal-body hidden" id="libTilesPane">
+      <div class="row" style="justify-content:flex-start;gap:6px;flex-wrap:wrap;">
+        <span class="muted">Colección:</span>
+        <div id="tileFolderTabs" style="display:flex;gap:4px;flex-wrap:wrap;"></div>
+        <button class="btn sm" id="newTileFolderBtn">+ Carpeta</button>
+      </div>
+      <div class="row" style="justify-content:flex-start;gap:6px;flex-wrap:wrap;">
+        <input type="text" id="libTileNameInput" placeholder="Nombre del azulejo (ej. Terracota arco)" style="flex:1;min-width:160px;height:26px;">
+        <select id="tileFolderSelect" style="height:26px;"></select>
+        <button class="btn primary" id="addLibTileBtn">+ Añadir foto</button>
+        <input type="file" id="libTileFileInput" accept="image/*" class="hidden">
+        <button class="btn" id="saveCurrentTilesToLibBtn">Guardar azulejos actuales</button>
+      </div>
+      <div class="lib-tiles-grid" id="libTilesGrid">
+        <div class="muted">Biblioteca vacía.</div>
+      </div>
+    </div>
+    <div class="modal-body hidden" id="libPatternsPane">
+      <div class="row" style="justify-content:flex-start;gap:6px;flex-wrap:wrap;">
+        <span class="muted">Carpeta:</span>
+        <div id="patFolderTabs" style="display:flex;gap:4px;flex-wrap:wrap;"></div>
+        <button class="btn sm" id="newPatFolderBtn">+ Carpeta</button>
+      </div>
+      <div class="row" style="justify-content:flex-start;gap:6px;flex-wrap:wrap;">
+        <input type="text" id="libPatNameInput" placeholder="Nombre del patrón (ej. Espiga 2×2)" style="flex:1;min-width:160px;height:26px;">
+        <select id="patFolderSelect" style="height:26px;"></select>
+        <button class="btn primary" id="saveCurrentPatToLibBtn">Guardar patrón actual</button>
+      </div>
+      <div class="lib-proj-list" id="libPatternsList">
+        <div class="muted">No hay patrones guardados en esta carpeta.</div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <span class="muted">IndexedDB guarda en este navegador. Usa <strong>.JSON</strong> para compartir vía Google Drive.</span>
+      <div style="display:flex;gap:6px;">
+        <button class="btn sm" id="modalExportJsonBtn">↓ Exportar .json</button>
+        <button class="btn sm" id="modalImportJsonBtn">↑ Importar .json</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="shortcutsModal">
+  <div class="modal-window" style="width:min(620px, 95vw);">
+    <div class="modal-head" style="background:var(--sel-color);">
+      <span>ATAJOS DE TECLADO Y RATÓN // LAEL</span>
+      <button class="btn sm" id="closeShortcutsBtn">×</button>
+    </div>
+    <div class="modal-body">
+      <table class="shortcuts-table">
+        <thead>
+          <tr><th>Acción</th><th>Atajo</th><th>Dónde</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Seleccionar azulejo</td><td><span class="kbd">Clic</span></td><td>Patrones (Edición) y Composición</td></tr>
+          <tr><td>Girar +90°</td><td><span class="kbd">2.º clic</span> (sobre el ya selec.)</td><td>Patrones (Edición) y Composición</td></tr>
+          <tr><td>Selección múltiple</td><td><span class="kbd">Alt + clic</span></td><td>Patrones (Edición) y Composición</td></tr>
+          <tr><td>Selección en bloque</td><td><span class="kbd">Arrastrar</span></td><td>Composición</td></tr>
+          <tr><td>Seleccionar todo</td><td><span class="kbd">Ctrl / Cmd + A</span></td><td>Composición</td></tr>
+          <tr><td>Deseleccionar</td><td><span class="kbd">Esc</span></td><td>Composición</td></tr>
+          <tr><td>Desplazar selección</td><td><span class="kbd">↑</span> <span class="kbd">↓</span> <span class="kbd">←</span> <span class="kbd">→</span></td><td>Composición</td></tr>
+          <tr><td>Orientar selección (0°/90°/180°/270°)</td><td><span class="kbd">Alt + ↑ / → / ↓ / ←</span></td><td>Composición</td></tr>
+          <tr><td>Borrar selección</td><td><span class="kbd">Supr</span> / <span class="kbd">Retroceso</span></td><td>Composición</td></tr>
+          <tr><td>Cambiar azulejo (A/B/C/D)</td><td><span class="kbd">Ctrl/Cmd + clic</span> o <span class="kbd">Clic derecho</span></td><td>Patrones (Edición) y Composición</td></tr>
+          <tr><td>Mover vista (Mano)</td><td><span class="kbd">Espacio</span> + arrastrar</td><td>Composición</td></tr>
+          <tr><td>Zoom + / -</td><td><span class="kbd">Z</span> / <span class="kbd">Mayús + Z</span></td><td>Composición</td></tr>
+          <tr><td>Deshacer / Rehacer</td><td><span class="kbd">Ctrl+Z</span> / <span class="kbd">Ctrl+Mayús+Z</span></td><td>Global</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const TILE_CM = 15;
+const ROT_ARROWS = { 0: '↑', 1: '→', 2: '↓', 3: '←' };
+const MAX_IMG_DIM = 512;
+
+function slotLabel(i) {
+  let s = '', n = i;
+  do {
+    s = String.fromCharCode(65 + (n % 26)) + s;
+    n = Math.floor(n / 26) - 1;
+  } while (n >= 0);
+  return s;
+}
+
+function makeSlot(i, count = 0) {
+  return { id: i, name: slotLabel(i), img: null, dataUrl: null, count };
+}
+
+const state = {
+  activeTab: 'tab2',
+  // Pestaña 2 : Patrones (máx 4)
+  patSlots: [makeSlot(0, 2), makeSlot(1, 2), makeSlot(2, 0), makeSlot(3, 0)],
+  cols: 2, rows: 2,
+  patOffset: 'none',
+  patGroutColor: '#D8DCE2',
+  patGroutSize: 2,
+  rotMode: 4,
+  showNumbers: false, showArrows: false, showTileLabels: false, showPatGuide: false,
+  editMode: false, customPattern: null, patExtraCells: {}, patSelected: new Set(), patExtraSelected: new Set(), patLastClickedIdx: null,
+  patterns: [], subtab: 'all', selectedIndex: 0, page: 0, pageSize: 36,
+
+  // Pestaña 3 : Composición (ilimitado)
+  friseSlots: [makeSlot(0), makeSlot(1), makeSlot(2), makeSlot(3)],
+  friseCols: 20, friseRows: 8,
+  friseOffset: 'none',
+  friseGroutColor: '#D8DCE2',
+  friseGroutSize: 2,
+  friseZoom: 44,
+  panX: 0, panY: 0,
+  frisePanMode: false,
+  friseShowLabels: false, friseShowArrows: false, friseShowGuide: false, friseColorMap: false,
+  friseCells: [],
+  friseExtraCells: {},
+  friseSelected: new Set(),
+  friseExtraSelected: new Set(),
+  importedPatterns: [],
+  selectedImportedIdx: 0,
+
+  // Historial Undo / Redo
+  history: [],
+  historyIndex: -1
+};
+
+function snapshotState() {
+  const snap = {
+    activeTab: state.activeTab,
+    customPattern: state.customPattern ? state.customPattern.map(c => ({ ...c })) : null,
+    selectedIndex: state.selectedIndex,
+    friseCells: state.friseCells.map(c => ({ ...c })),
+    friseSelected: Array.from(state.friseSelected),
+    friseSlots: state.friseSlots.map(s => ({ id: s.id, name: s.name, dataUrl: s.dataUrl || null }))
+  };
+  state.history = state.history.slice(0, state.historyIndex + 1);
+  state.history.push(snap);
+  if (state.history.length > 40) state.history.shift();
+  state.historyIndex = state.history.length - 1;
+  updateUndoButtons();
+}
+
+function applySnapshot(snap) {
+  state.customPattern = snap.customPattern ? snap.customPattern.map(c => ({ ...c })) : null;
+  state.selectedIndex = snap.selectedIndex;
+  state.friseCells = snap.friseCells.map(c => ({ ...c }));
+  state.friseSelected = new Set(snap.friseSelected);
+  if (Array.isArray(snap.friseSlots)) {
+    const oldByDataUrl = new Map();
+    state.friseSlots.forEach(s => { if (s.dataUrl && s.img) oldByDataUrl.set(s.dataUrl, s.img); });
+    state.friseSlots = snap.friseSlots.map((s, i) => {
+      const slot = { id: i, name: s.name || slotLabel(i), img: null, dataUrl: s.dataUrl || null, count: 0 };
+      if (slot.dataUrl) {
+        if (oldByDataUrl.has(slot.dataUrl)) {
+          slot.img = oldByDataUrl.get(slot.dataUrl);
+        } else {
+          const im = new Image();
+          im.onload = () => { slot.img = im; renderFrise(); renderSlots('friseSlotsGrid', state.friseSlots, false, true, onFriseSlotChange); };
+          im.src = slot.dataUrl;
+        }
+      }
+      return slot;
+    });
+    renderSlots('friseSlotsGrid', state.friseSlots, false, true, onFriseSlotChange);
+    renderFriseBatchButtons();
+  }
+  renderSelectedPattern();
+  renderPatternsGrid();
+  renderFrise();
+  updateUndoButtons();
+}
+
+function undo() {
+  if (state.historyIndex > 0) {
+    state.historyIndex--;
+    applySnapshot(state.history[state.historyIndex]);
+  }
+}
+function redo() {
+  if (state.historyIndex < state.history.length - 1) {
+    state.historyIndex++;
+    applySnapshot(state.history[state.historyIndex]);
+  }
+}
+function updateUndoButtons() {
+  document.getElementById('undoBtn').disabled = state.historyIndex <= 0;
+  document.getElementById('redoBtn').disabled = state.historyIndex >= state.history.length - 1;
+}
+document.getElementById('undoBtn').addEventListener('click', undo);
+document.getElementById('redoBtn').addEventListener('click', redo);
+
+let spaceHeld = false;
+let isPanning = false;
+const fWrap = document.getElementById('friseScrollWrap');
+const fPanLayer = document.getElementById('frisePanLayer');
+const fCv = document.getElementById('friseCanvas');
+
+function applyPanTransform() {
+  fPanLayer.style.transform = `translate(${state.panX}px, ${state.panY}px)`;
+}
+
+function updatePanCursor() {
+  fWrap.classList.toggle('pan-mode', state.frisePanMode || spaceHeld);
+}
+
+window.addEventListener('keydown', e => {
+  const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+  const inInput = (tag === 'input' || tag === 'textarea' || tag === 'select');
+  if (e.key === 'Escape') {
+    state.friseSelected.clear();
+    state.friseExtraSelected.clear();
+    state.patSelected.clear();
+    state.patExtraSelected.clear();
+    renderFrise();
+    renderSelectedPattern();
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+    e.preventDefault();
+    if (e.shiftKey) redo(); else undo();
+    return;
+  }
+  if (!inInput && state.activeTab === 'tab2' && state.editMode && state.customPattern) {
+    const total = state.cols * state.rows;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') {
+      e.preventDefault();
+      state.patSelected = new Set(state.customPattern.map((_, i) => i));
+      renderSelectedPattern();
+      return;
+    }
+    if ((e.key === 'Backspace' || e.key === 'Delete') && state.patSelected.size) {
+      e.preventDefault();
+      state.patSelected.forEach(i => { state.customPattern[i].typeIdx = -1; state.customPattern[i].rot = 0; });
+      renderSelectedPattern(); snapshotState();
+      return;
+    }
+    if (state.patSelected.size && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+      e.preventDefault();
+      if (e.altKey) {
+        const rotMap = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3 };
+        state.patSelected.forEach(i => { state.customPattern[i].rot = rotMap[e.key]; });
+        renderSelectedPattern(); snapshotState();
+        return;
+      } else {
+        const dr = e.key === 'ArrowUp' ? -1 : (e.key === 'ArrowDown' ? 1 : 0);
+        const dc = e.key === 'ArrowLeft' ? -1 : (e.key === 'ArrowRight' ? 1 : 0);
+        const selArr = Array.from(state.patSelected);
+        const canMove = selArr.every(i => {
+          const r = Math.floor(i / state.cols) + dr;
+          const c = (i % state.cols) + dc;
+          return r >= 0 && r < state.rows && c >= 0 && c < state.cols;
+        });
+        if (!canMove) return;
+        const targetArr = selArr.map(i => (Math.floor(i / state.cols) + dr) * state.cols + ((i % state.cols) + dc));
+        const targetSet = new Set(targetArr);
+        const freedOrigins = selArr.filter(i => !targetSet.has(i));
+        const displacedTargets = targetArr.filter(i => !state.patSelected.has(i));
+        const nextCells = state.customPattern.map(c => ({ ...c }));
+        const nextSel = new Set();
+        selArr.forEach(i => {
+          const tIdx = (Math.floor(i / state.cols) + dr) * state.cols + ((i % state.cols) + dc);
+          nextCells[tIdx] = { ...state.customPattern[i] };
+          nextSel.add(tIdx);
+        });
+        freedOrigins.forEach((origIdx, k) => {
+          nextCells[origIdx] = { ...state.customPattern[displacedTargets[k]] };
+        });
+        state.customPattern = nextCells;
+        state.patSelected = nextSel;
+        renderSelectedPattern(); snapshotState();
+        return;
+      }
+    }
+  }
+  if (!inInput && state.activeTab === 'tab3') {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') {
+      e.preventDefault();
+      state.friseSelected = new Set(state.friseCells.map((_, i) => i));
+      renderFrise();
+      return;
+    }
+    if ((e.key === 'Backspace' || e.key === 'Delete') && state.friseSelected.size) {
+      e.preventDefault();
+      eraseFriseSelection();
+      return;
+    }
+    if (state.friseSelected.size && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+      e.preventDefault();
+      if (e.altKey) {
+        // Alt + flecha : orientar selección hacia la dirección indicada
+        if (e.key === 'ArrowRight') {
+          state.friseSelected.forEach(i => { state.friseCells[i].rot = 1; });
+        } else if (e.key === 'ArrowLeft') {
+          state.friseSelected.forEach(i => { state.friseCells[i].rot = 3; });
+        } else if (e.key === 'ArrowUp') {
+          state.friseSelected.forEach(i => { state.friseCells[i].rot = 0; });
+        } else if (e.key === 'ArrowDown') {
+          state.friseSelected.forEach(i => { state.friseCells[i].rot = 2; });
+        }
+        renderFrise();
+        snapshotState();
+        return;
+      } else {
+        // Flecha sola : desplazar selección (intercambio/movimiento en bloque)
+        const dr = e.key === 'ArrowUp' ? -1 : (e.key === 'ArrowDown' ? 1 : 0);
+        const dc = e.key === 'ArrowLeft' ? -1 : (e.key === 'ArrowRight' ? 1 : 0);
+        const cols = state.friseCols;
+        const rows = state.friseRows;
+        const selArr = Array.from(state.friseSelected);
+        // Comprobar límites para no perder azulejos fuera de la cuadrícula
+        const canMove = selArr.every(i => {
+          const r = Math.floor(i / cols) + dr;
+          const c = (i % cols) + dc;
+          return r >= 0 && r < rows && c >= 0 && c < cols;
+        });
+        if (!canMove) return;
+        const selSet = state.friseSelected;
+        const targetArr = selArr.map(i => (Math.floor(i / cols) + dr) * cols + ((i % cols) + dc));
+        const targetSet = new Set(targetArr);
+        // Celdas de origen que quedan vacías de selección (se intercambian con las desplazadas)
+        const freedOrigins = selArr.filter(i => !targetSet.has(i));
+        const displacedTargets = targetArr.filter(i => !selSet.has(i));
+        const nextCells = state.friseCells.map(c => ({ ...c }));
+        const nextSel = new Set();
+        // Mover los azulejos seleccionados a su destino
+        selArr.forEach(i => {
+          const targetIdx = (Math.floor(i / cols) + dr) * cols + ((i % cols) + dc);
+          nextCells[targetIdx] = { ...state.friseCells[i] };
+          nextSel.add(targetIdx);
+        });
+        // Intercambiar: colocar los azulejos que estaban en el destino en las celdas liberadas
+        freedOrigins.forEach((origIdx, k) => {
+          const dispIdx = displacedTargets[k];
+          nextCells[origIdx] = { ...state.friseCells[dispIdx] };
+        });
+        state.friseCells = nextCells;
+        state.friseSelected = nextSel;
+        renderFrise();
+        snapshotState();
+        return;
+      }
+    }
+  }
+  if (!inInput && state.activeTab === 'tab3') {
+    if (e.code === 'Space') {
+      e.preventDefault();
+      if (!spaceHeld) {
+        spaceHeld = true;
+        updatePanCursor();
+      }
+    } else if (e.key.toLowerCase() === 'z' && !e.ctrlKey && !e.metaKey) {
+      e.preventDefault();
+      state.friseZoom = e.shiftKey ? Math.max(8, state.friseZoom - 8) : Math.min(120, state.friseZoom + 8);
+      renderFrise();
+    }
+  }
+});
+
+window.addEventListener('keyup', e => {
+  if (e.code === 'Space') {
+    spaceHeld = false;
+    isPanning = false;
+    fWrap.classList.remove('panning');
+    updatePanCursor();
+  }
+});
+
+/* ---------- Navegación de pestañas ---------- */
+function switchTab(id) {
+  state.activeTab = id;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+  ['tab2', 'tab3'].forEach(t => document.getElementById(t).classList.toggle('hidden', t !== id));
+  document.getElementById('topContextPill').textContent =
+    id === 'tab3' ? `Composición: ${state.friseCols}×${state.friseRows}` : `Patrones: ${state.cols}×${state.rows}`;
+  if (id === 'tab3') renderFrise();
+}
+document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+/* ---------- Compresión de imagen ---------- */
+function compressImage(dataUrl, cb) {
+  const img = new Image();
+  img.onload = () => {
+    const s = Math.min(1, MAX_IMG_DIM / Math.max(img.width, img.height));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(img.width * s));
+    c.height = Math.max(1, Math.round(img.height * s));
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const url = c.toDataURL('image/jpeg', 0.88);
+    const out = new Image();
+    out.onload = () => cb(out, url);
+    out.src = url;
+  };
+  img.src = dataUrl;
+}
+
+function makeDemoTile(bg, accent, shape) {
+  const c = document.createElement('canvas'); c.width = 240; c.height = 240;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, 240, 240);
+  ctx.strokeStyle = accent; ctx.fillStyle = accent; ctx.lineWidth = 18;
+  if (shape === 'arc') {
+    ctx.beginPath(); ctx.arc(0, 0, 210, 0, Math.PI / 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, 120, 0, Math.PI / 2); ctx.stroke();
+  } else {
+    ctx.beginPath(); ctx.moveTo(20, 220); ctx.lineTo(120, 35); ctx.lineTo(220, 220); ctx.closePath(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(120, 155, 36, 0, Math.PI * 2); ctx.fill();
+  }
+  return c.toDataURL('image/jpeg', 0.9);
+}
+
+/* ---------- Slots ---------- */
+function renderSlots(containerId, slotArr, showQty, allowRemoveSlot, onChange) {
+  const grid = document.getElementById(containerId);
+  grid.innerHTML = '';
+  slotArr.forEach((slot, idx) => {
+    const card = document.createElement('div');
+    card.className = 'tile-slot';
+    const head = document.createElement('div');
+    head.className = 'tile-slot-head';
+    head.innerHTML = `<span>AZULEJO ${slot.name}</span><button class="btn sm" title="Vaciar / quitar">×</button>`;
+    head.querySelector('button').addEventListener('click', () => {
+      if (allowRemoveSlot && slotArr.length > 2 && !slot.img) {
+        slotArr.splice(idx, 1);
+        slotArr.forEach((s, i) => { s.id = i; s.name = slotLabel(i); });
+      } else {
+        slot.img = null; slot.dataUrl = null; slot.count = 0;
+      }
+      onChange();
+    });
+
+    const box = document.createElement('div');
+    box.className = 'tile-preview-box';
+    if (slot.img) { const im = document.createElement('img'); im.src = slot.dataUrl; box.appendChild(im); }
+    else box.innerHTML = `<span>Importar</span>`;
+
+    const fileInp = document.createElement('input');
+    fileInp.type = 'file'; fileInp.accept = 'image/*'; fileInp.className = 'hidden';
+    fileInp.addEventListener('change', e => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => compressImage(ev.target.result, (img, url) => {
+        slot.img = img; slot.dataUrl = url;
+        if (showQty && slot.count === 0) slot.count = 1;
+        onChange();
+      });
+      r.readAsDataURL(f);
+    });
+    box.addEventListener('click', () => fileInp.click());
+
+    card.appendChild(head); card.appendChild(box); card.appendChild(fileInp);
+    if (showQty) {
+      const ctrl = document.createElement('div');
+      ctrl.className = 'slot-controls';
+      ctrl.innerHTML = `<span>Cant.:</span><input type="number" min="0" max="64" value="${slot.count}">`;
+      ctrl.querySelector('input').addEventListener('change', e => { slot.count = Math.max(0, parseInt(e.target.value, 10) || 0); onChange(); });
+      card.appendChild(ctrl);
+    }
+    grid.appendChild(card);
+  });
+}
+
+function isRowOffset(r, mode) {
+  return (mode === 'odd' && r % 2 === 1) || (mode === 'even' && r % 2 === 0);
+}
+
+/* ---------- Dibujado sin borde gris ni fondo de regla ---------- */
+function drawGrid(canvas, cols, rows, cells, slots, opts) {
+  const ctx = canvas.getContext('2d');
+  const cellW = opts.cellPx;
+  const gap = opts.mini ? 0 : (opts.groutSize || 0);
+  const offsetMode = opts.offsetMode || 'none';
+  const showRuler = !!opts.showRuler;
+  const margin = showRuler ? Math.max(18, Math.min(24, Math.round(cellW * 0.45))) : 0;
+
+  const gridW = Math.round(cols * cellW);
+  const gridH = Math.round(rows * cellW);
+  canvas.width = Math.round(margin + gridW);
+  canvas.height = Math.round(margin + gridH);
+
+  // Fondo transparente en la zona de coordenadas (o blanco solo para exportación plano JPG)
+  if (opts.planOnly) {
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  } else {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+
+  // Junta solo dentro del área exacta de azulejos
+  ctx.fillStyle = opts.planOnly ? '#FFFFFF' : (opts.groutColor || '#D8DCE2');
+  ctx.fillRect(margin, margin, gridW, gridH);
+
+  // Coordenadas discretas flotando sin caja ni línea exterior
+  if (showRuler) {
+    ctx.fillStyle = 'rgba(30, 34, 40, 0.55)';
+    const fs = Math.max(8, Math.min(10, Math.round(margin * 0.46)));
+    ctx.font = `500 ${fs}px "Roboto Mono", monospace`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (let c = 0; c < cols; c++) {
+      ctx.fillText(String(c + 1), margin + c * cellW + cellW / 2, margin / 2);
+    }
+    for (let r = 0; r < rows; r++) {
+      ctx.fillText(slotLabel(r), margin / 2, margin + r * cellW + cellW / 2);
+    }
+    ctx.textAlign = 'start';
+    ctx.textBaseline = 'alphabetic';
+  }
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(margin, margin, gridW, gridH);
+  ctx.clip();
+
+  const isColOffset = (offsetMode === 'col-odd' || offsetMode === 'col-even');
+  const rCount = isColOffset ? rows + 1 : rows;
+  for (let r = 0; r < rCount; r++) {
+    const shifted = !isColOffset && isRowOffset(r, offsetMode);
+    const ox = margin + (shifted ? -cellW / 2 : 0);
+    const cCount = shifted ? cols + 1 : cols;
+    for (let c = 0; c < cCount; c++) {
+      const colShifted = isColOffset && ((offsetMode === 'col-odd' && c % 2 === 1) || (offsetMode === 'col-even' && c % 2 === 0));
+      if (isColOffset && !colShifted && r >= rows) continue;
+      const oy = margin + (colShifted ? -cellW / 2 : 0);
+      const isWrapEdge = (shifted && c === cols) || (colShifted && r === rows);
+      const vKey = `${r}:${c}`;
+      const logicalCol = shifted ? (c % cols) : c;
+      const logicalRow = (isColOffset && colShifted) ? (r % rows) : r;
+      const idx = logicalRow * cols + logicalCol;
+      const extraCells = opts.extraCells || null;
+      const cell = (isWrapEdge && extraCells && extraCells[vKey]) ? extraCells[vKey] : (cells[idx] || { typeIdx: 0, rot: 0 });
+      const isSelected = isWrapEdge
+        ? !!(opts.extraSelectedSet && opts.extraSelectedSet.has(vKey))
+        : !!(opts.selectedSet && opts.selectedSet.has(idx));
+      const x = ox + c * cellW + gap / 2;
+      const y = oy + r * cellW + gap / 2;
+      const w = Math.max(2, cellW - gap);
+      const isEmpty = cell.typeIdx < 0;
+      const slot = isEmpty ? null : slots[cell.typeIdx % slots.length];
+      const lbl = isEmpty ? '' : (slot ? slot.name : slotLabel(cell.typeIdx));
+
+      if (isEmpty) {
+        ctx.fillStyle = opts.planOnly ? '#FFFFFF' : 'rgba(255,255,255,0.35)';
+        ctx.fillRect(x, y, w, w);
+        ctx.strokeStyle = isSelected ? '#2563EB' : 'rgba(30,34,40,0.18)';
+        ctx.lineWidth = isSelected ? 2 : 0.75;
+        ctx.strokeRect(x, y, w, w);
+        if (isSelected) { ctx.fillStyle = 'rgba(37,99,235,0.16)'; ctx.fillRect(x, y, w, w); }
+      } else if (opts.planOnly) {
+        const fills = ['#FFFFFF', '#EFF2F5', '#E5E9EF', '#F8FAFC'];
+        ctx.fillStyle = fills[cell.typeIdx % 4];
+        ctx.fillRect(x, y, w, w);
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 0.8;
+        ctx.strokeRect(x, y, w, w);
+      } else if (opts.colorMap) {
+        const repartoPalette = ['#2563EB', '#FACC15', '#16A34A', '#DC2626', '#9333EA', '#F97316', '#06B6D4', '#EC4899'];
+        ctx.fillStyle = repartoPalette[cell.typeIdx % repartoPalette.length];
+        ctx.fillRect(x, y, w, w);
+      } else {
+        ctx.save();
+        ctx.translate(x + w / 2, y + w / 2);
+        ctx.rotate((cell.rot * Math.PI) / 2);
+        if (slot && slot.img) ctx.drawImage(slot.img, -w / 2, -w / 2, w, w);
+        else { ctx.fillStyle = ['#E5E7EB', '#CBD5E1', '#D6D3D1', '#E2E8F0'][cell.typeIdx % 4]; ctx.fillRect(-w / 2, -w / 2, w, w); }
+        ctx.restore();
+
+        const sel = isSelected;
+        ctx.strokeStyle = sel ? '#2563EB' : 'rgba(30,34,40,0.22)';
+        ctx.lineWidth = sel ? 2 : 0.75;
+        ctx.strokeRect(x, y, w, w);
+        if (sel) { ctx.fillStyle = 'rgba(37,99,235,0.20)'; ctx.fillRect(x, y, w, w); }
+      }
+
+      if (!opts.mini) {
+        if (opts.planOnly) {
+          ctx.fillStyle = '#1E2228';
+          const pfs = Math.max(8, Math.min(16, Math.round(w * 0.26)));
+          ctx.font = `bold ${pfs}px "Roboto Mono", monospace`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`${lbl} ${ROT_ARROWS[cell.rot]}`, x + w / 2, y + w / 2);
+          ctx.textAlign = 'start';
+          ctx.textBaseline = 'alphabetic';
+        } else {
+          if (opts.showNumbers && w >= 55) {
+            ctx.fillStyle = 'rgba(241, 243, 246, 0.88)'; ctx.fillRect(x + 3, y + 3, 28, 16);
+            ctx.strokeStyle = 'rgba(30, 34, 40, 0.35)'; ctx.strokeRect(x + 3, y + 3, 28, 16);
+            ctx.fillStyle = '#2B3038'; ctx.font = '500 10px "Roboto Mono", monospace';
+            ctx.fillText(`#${idx + 1}`, x + 7, y + 14);
+          }
+          if (opts.showLabels && w >= 26) {
+            ctx.fillStyle = 'rgba(241, 243, 246, 0.88)'; ctx.fillRect(x + w - 19, y + 3, 16, 15);
+            ctx.strokeStyle = 'rgba(30, 34, 40, 0.35)'; ctx.strokeRect(x + w - 19, y + 3, 16, 15);
+            ctx.fillStyle = '#2B3038'; ctx.font = '500 9px "Roboto Mono", monospace';
+            ctx.textAlign = 'center'; ctx.fillText(lbl, x + w - 11, y + 14); ctx.textAlign = 'start';
+          }
+          if (opts.showArrows && w >= 30) {
+            ctx.fillStyle = 'rgba(241, 243, 246, 0.85)';
+            ctx.beginPath(); ctx.arc(x + w / 2, y + w / 2, w >= 55 ? 13 : 9, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#2B3038'; ctx.font = `500 ${w >= 55 ? 13 : 10}px "Roboto Mono", monospace`;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(ROT_ARROWS[cell.rot], x + w / 2, y + w / 2 + 0.5);
+            ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic';
+          }
+        }
+      }
+    }
+  }
+  ctx.restore();
+}
+
+/* ---------- Pestaña 2 : Patrones ---------- */
+function updateQuotaUI() {
+  const total = state.cols * state.rows;
+  const sum = state.patSlots.reduce((s, x) => s + (x.count || 0), 0);
+  document.getElementById('totalSlotsLabel').textContent = total;
+  const lbl = document.getElementById('quotaDiffLabel');
+  lbl.textContent = sum === total ? `OK (${sum}/${total})` : `Ajustar (${sum}/${total})`;
+  lbl.className = sum === total ? 'ok-text' : 'warn-text';
+  document.getElementById('expRealSize').textContent = `${state.cols * TILE_CM}×${state.rows * TILE_CM} cm`;
+  document.getElementById('patternDimsLabel').textContent = `${state.cols * TILE_CM}×${state.rows * TILE_CM} cm`;
+}
+
+function autoFillQuota() {
+  const active = state.patSlots.filter(s => s.img);
+  const pool = active.length ? active : state.patSlots.slice(0, 2);
+  const total = state.cols * state.rows;
+  state.patSlots.forEach(s => s.count = 0);
+  const base = Math.floor(total / pool.length); let rem = total % pool.length;
+  pool.forEach(s => { s.count = base + (rem > 0 ? 1 : 0); if (rem > 0) rem--; });
+  onPatSlotChange();
+  updateQuotaUI();
+}
+
+function onPatSlotChange() {
+  document.getElementById('patSlotCountTag').textContent = `${state.patSlots.length} tipos`;
+  renderSlots('patSlotsGrid', state.patSlots, true, true, onPatSlotChange);
+  updateQuotaUI(); renderSelectedPattern(); renderPatternsGrid();
+}
+
+function generatePatterns() {
+  const total = state.cols * state.rows;
+  if (state.patSlots.reduce((s, x) => s + (x.count || 0), 0) !== total) autoFillQuota();
+  const savedCustom = state.patterns.filter(p => p.isCustom);
+  const multiset = [];
+  state.patSlots.forEach((s, i) => { for (let k = 0; k < (s.count || 0); k++) multiset.push(i); });
+
+  const rots = state.rotMode === 1 ? [0] : (state.rotMode === 2 ? [0, 2] : [0, 1, 2, 3]);
+  const out = [...savedCustom];
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function cellSig(cells) {
+    return cells.map(c => `${c.typeIdx}:${c.rot}`).join('|');
+  }
+
+  function cellDiff(a, b) {
+    let d = 0;
+    for (let i = 0; i < a.length; i++) {
+      if (a[i].typeIdx !== b[i].typeIdx) d += 2;
+      else if (a[i].rot !== b[i].rot) d += 1;
+    }
+    return d;
+  }
+
+  const usedSigs = new Set(out.map(p => cellSig(p.cells)));
+  const uniqueTypes = Array.from(new Set(multiset));
+
+  function addIfNew(cells, isGeom, isRand) {
+    const sig = cellSig(cells);
+    if (usedSigs.has(sig)) return false;
+    usedSigs.add(sig);
+    out.push({ cells, isCustom: false, isGeometric: isGeom, isRandom: isRand });
+    return true;
+  }
+
+  // --- PATRONES GEOMÉTRICOS VARIADOS (con rotaciones y estructuras distintas) ---
+  if (uniqueTypes.length > 0) {
+    const k = uniqueTypes.length;
+    const geomBuilders = [
+      // Damero
+      (r, c) => uniqueTypes[(r + c) % k],
+      // Rayas verticales
+      (r, c) => uniqueTypes[c % k],
+      // Rayas horizontales
+      (r, c) => uniqueTypes[r % k],
+      // Bloques 2x2
+      (r, c) => uniqueTypes[(Math.floor(r / 2) + Math.floor(c / 2)) % k],
+      // Diagonales inversas
+      (r, c) => uniqueTypes[(r - c + state.cols * k) % k],
+      // Marco / borde
+      (r, c) => uniqueTypes[(r === 0 || c === 0 || r === state.rows - 1 || c === state.cols - 1) ? 0 : (1 % k)],
+      // Espiga / alternado por fila
+      (r, c) => uniqueTypes[(c + (r % 2)) % k],
+      // Cuadrantes
+      (r, c) => uniqueTypes[((r >= state.rows / 2 ? 1 : 0) + (c >= state.cols / 2 ? 1 : 0)) % k]
+    ];
+
+    const rotPatterns = [
+      () => 0,
+      (r, c) => rots[(r + c) % rots.length],
+      (r, c) => rots[c % rots.length],
+      (r, c) => rots[r % rots.length],
+      (r, c) => rots[(r * 2 + c) % rots.length],
+      () => rots[Math.floor(Math.random() * rots.length)]
+    ];
+
+    for (const builder of geomBuilders) {
+      for (const rPat of rotPatterns) {
+        if (out.filter(p => p.isGeometric).length >= 36) break;
+        const cells = [];
+        for (let r = 0; r < state.rows; r++) {
+          for (let c = 0; c < state.cols; c++) {
+            cells.push({ typeIdx: builder(r, c), rot: rPat(r, c) });
+          }
+        }
+        addIfNew(cells, true, false);
+      }
+    }
+  }
+
+  // --- PATRONES ALEATORIOS REALMENTE DIFERENTES (shuffle completo + rotaciones aleatorias) ---
+  const pickedRandom = [];
+  const minRandDiff = Math.max(4, Math.floor(total * 0.9));
+  for (let attempt = 0; attempt < 800 && pickedRandom.length < 36; attempt++) {
+    const sh = shuffle(multiset);
+    const cells = sh.map(t => ({
+      typeIdx: t,
+      rot: rots[Math.floor(Math.random() * rots.length)]
+    }));
+    const sig = cellSig(cells);
+    if (usedSigs.has(sig)) continue;
+    const relaxedDiff = attempt > 400 ? Math.max(2, Math.floor(minRandDiff / 2)) : minRandDiff;
+    if (pickedRandom.every(existing => cellDiff(existing.cells, cells) >= relaxedDiff)) {
+      usedSigs.add(sig);
+      pickedRandom.push({ cells, isCustom: false, isGeometric: false, isRandom: true });
+    }
+  }
+  pickedRandom.forEach(r => out.push(r));
+
+  state.patterns = out; state.selectedIndex = 0; state.page = 0;
+  document.getElementById('customCountSpan').textContent = savedCustom.length;
+  renderPatternsGrid(); renderSelectedPattern();
+  snapshotState();
+}
+
+function getFilteredPatterns() {
+  return state.patterns.filter(p => {
+    if (state.subtab === 'custom') return p.isCustom;
+    if (state.subtab === 'random') return p.isRandom;
+    if (state.subtab === 'geometric') return p.isGeometric;
+    return !p.isRandom;
+  });
+}
+
+function getCurrentPattern() {
+  if (state.editMode && state.customPattern) return { cells: state.customPattern, isCustom: true };
+  const list = getFilteredPatterns();
+  return list[state.selectedIndex] || list[0] || state.patterns[0] || null;
+}
+
+function renderSelectedPattern() {
+  const pat = getCurrentPattern();
+  const canvas = document.getElementById('patternCanvas');
+  const cellPx = Math.max(48, Math.floor(420 / Math.max(state.cols, state.rows)));
+  canvas.classList.toggle('editable', state.editMode);
+  document.getElementById('editHintBar').classList.toggle('hidden', !state.editMode);
+  document.getElementById('saveCustomPatternBtn').classList.toggle('hidden', !state.editMode);
+  document.getElementById('toggleEditModeBtn').classList.toggle('dark-active', state.editMode);
+  document.getElementById('patStage').classList.toggle('with-guide', state.showPatGuide);
+  document.getElementById('patGuidePanel').classList.toggle('hidden', !state.showPatGuide);
+  document.getElementById('patternTitle').textContent = state.editMode ? 'PATRÓN PERSONALIZADO (EDICIÓN)' : `PATRÓN #${state.selectedIndex + 1}`;
+  if (pat) {
+    drawGrid(canvas, state.cols, state.rows, pat.cells, state.patSlots, {
+      cellPx, offsetMode: state.patOffset, groutColor: state.patGroutColor, groutSize: state.patGroutSize,
+      showNumbers: state.showNumbers, showArrows: state.showArrows, showLabels: state.showTileLabels,
+      extraCells: state.patExtraCells,
+      selectedSet: state.editMode ? state.patSelected : null,
+      extraSelectedSet: state.editMode ? state.patExtraSelected : null
+    });
+    if (state.showPatGuide) {
+      const counts = {};
+      pat.cells.forEach(c => {
+        if (c.typeIdx >= 0) {
+          const lbl = slotLabel(c.typeIdx);
+          counts[lbl] = (counts[lbl] || 0) + 1;
+        }
+      });
+      const summaryItems = Object.entries(counts).map(([lbl, n]) => `<strong>${lbl}</strong>: ${n}`).join(' · ');
+      const summaryHtml = `<div class="guide-item" style="grid-template-columns:1fr;background:#E6EAF0;font-weight:500;">Total por tipo: ${summaryItems || 'Ninguno'}</div>`;
+      document.getElementById('guideList').innerHTML = summaryHtml + pat.cells.map((c, i) =>
+        `<div class="guide-item"><div class="guide-num">#${i + 1}</div><div>Tipo ${c.typeIdx >= 0 ? slotLabel(c.typeIdx) : '—'} · ${c.rot * 90}°</div><div class="guide-arrow">${ROT_ARROWS[c.rot]}</div></div>`
+      ).join('');
+    }
+  }
+}
+
+function renderPatternsGrid() {
+  const list = getFilteredPatterns();
+  const grid = document.getElementById('patternsGrid');
+  grid.innerHTML = '';
+  const totalPages = Math.max(1, Math.ceil(list.length / state.pageSize));
+  const slice = list.slice(state.page * state.pageSize, (state.page + 1) * state.pageSize);
+  document.getElementById('comboInfoPill').textContent = `${list.length} mostrados`;
+  document.getElementById('pageText').textContent = `${state.page + 1}/${totalPages}`;
+  slice.forEach((p, i) => {
+    const idx = state.page * state.pageSize + i;
+    const card = document.createElement('div');
+    card.className = 'pat-card' + (!state.editMode && idx === state.selectedIndex ? ' selected' : '');
+    const c = document.createElement('canvas');
+    drawGrid(c, state.cols, state.rows, p.cells, state.patSlots, { cellPx: 26, offsetMode: state.patOffset, groutColor: state.patGroutColor, groutSize: 1, mini: true });
+    const meta = document.createElement('div'); meta.className = 'pat-meta';
+    const _counts = {};
+    p.cells.forEach(x => { if (x.typeIdx >= 0) { const l = slotLabel(x.typeIdx); _counts[l] = (_counts[l] || 0) + 1; } });
+    const _summary = Object.entries(_counts).map(([l, n]) => `${n}${l}`).join('·');
+    meta.innerHTML = `<span>${p.isCustom ? '★' : '#' + (idx + 1)}</span><span>${_summary}</span>`;
+    card.appendChild(c); card.appendChild(meta);
+    card.addEventListener('click', () => { state.editMode = false; state.selectedIndex = idx; renderPatternsGrid(); renderSelectedPattern(); snapshotState(); });
+    grid.appendChild(card);
+  });
+}
+
+function handlePatClick(e, forceTile) {
+  if (!state.editMode || !state.customPattern) return;
+  const cv = document.getElementById('patternCanvas');
+  const rct = cv.getBoundingClientRect();
+  const x = ((e.clientX - rct.left) / rct.width) * cv.width;
+  const y = ((e.clientY - rct.top) / rct.height) * cv.height;
+  const cellH = cv.height / state.rows;
+  const patColOff = state.patOffset === 'col-odd' || state.patOffset === 'col-even';
+  const rawCol = Math.floor(x / cellH);
+  const colShifted = patColOff && ((state.patOffset === 'col-odd' && rawCol % 2 === 1) || (state.patOffset === 'col-even' && rawCol % 2 === 0));
+  const row = Math.floor((colShifted ? y + cellH / 2 : y) / cellH);
+  const shifted = !patColOff && isRowOffset(row, state.patOffset);
+  const col = Math.floor((shifted ? x + cellH / 2 : x) / cellH);
+  const isWrapEdge = (shifted && col === state.cols) || (colShifted && row === state.rows);
+  if (row < 0 || col < 0 || (!isWrapEdge && (row >= state.rows || col >= state.cols))) return;
+  const idx = Math.min(row, state.rows - 1) * state.cols + Math.min(col, state.cols - 1);
+  const vKey = `${row}:${col}`;
+  const getCell = () => {
+    if (!isWrapEdge) return state.customPattern[idx];
+    if (!state.patExtraCells[vKey]) state.patExtraCells[vKey] = { ...state.customPattern[idx] };
+    return state.patExtraCells[vKey];
+  };
+
+  if (forceTile) {
+    const target = getCell();
+    target.typeIdx = (target.typeIdx + 1) % state.patSlots.length;
+    renderSelectedPattern(); snapshotState();
+    return;
+  }
+
+  if (e.altKey || e.ctrlKey || e.metaKey) {
+    e.preventDefault();
+    const set = isWrapEdge ? state.patExtraSelected : state.patSelected;
+    const key = isWrapEdge ? vKey : idx;
+    if (set.has(key)) set.delete(key); else set.add(key);
+    renderSelectedPattern();
+    return;
+  }
+
+  const isSole = isWrapEdge
+    ? (state.patSelected.size === 0 && state.patExtraSelected.size === 1 && state.patExtraSelected.has(vKey))
+    : (state.patExtraSelected.size === 0 && state.patSelected.size === 1 && state.patSelected.has(idx));
+  if (isSole) {
+    const target = getCell();
+    target.rot = (target.rot + 1) % 4;
+    renderSelectedPattern(); snapshotState();
+  } else {
+    state.patSelected.clear();
+    state.patExtraSelected.clear();
+    if (isWrapEdge) state.patExtraSelected.add(vKey);
+    else state.patSelected.add(idx);
+    renderSelectedPattern();
+  }
+}
+document.getElementById('patternCanvas').addEventListener('click', e => handlePatClick(e, false));
+document.getElementById('patternCanvas').addEventListener('contextmenu', e => { if (state.editMode) { e.preventDefault(); handlePatClick(e, true); } });
+
+document.getElementById('toggleEditModeBtn').addEventListener('click', () => {
+  if (!state.editMode) { const cur = getCurrentPattern(); state.customPattern = cur ? cur.cells.map(c => ({ ...c })) : []; state.editMode = true; }
+  else { state.editMode = false; state.patSelected.clear(); }
+  renderPatternsGrid(); renderSelectedPattern();
+});
+document.getElementById('saveCustomPatternBtn').addEventListener('click', () => {
+  if (!state.customPattern) return;
+  state.patterns.unshift({ cells: state.customPattern.map(c => ({ ...c })), isCustom: true, isGeometric: false, isRandom: false });
+  state.editMode = false; state.subtab = 'custom';
+  document.querySelectorAll('.subtab-btn').forEach(b => b.classList.toggle('active', b.dataset.subtab === 'custom'));
+  document.getElementById('customCountSpan').textContent = state.patterns.filter(p => p.isCustom).length;
+  state.selectedIndex = 0; state.page = 0; renderPatternsGrid(); renderSelectedPattern(); snapshotState();
+});
+
+function syncPatSlotsToFrise() {
+  state.patSlots.forEach((p, i) => {
+    if (!state.friseSlots[i]) state.friseSlots.push(makeSlot(i));
+    if (p.img) {
+      state.friseSlots[i].img = p.img;
+      state.friseSlots[i].dataUrl = p.dataUrl;
+    }
+  });
+  onFriseSlotChange();
+}
+
+document.getElementById('sendToFriseBtn').addEventListener('click', () => {
+  const cur = getCurrentPattern(); if (!cur) return;
+  // Copia automática de las fotos de azulejos a la Composición
+  syncPatSlotsToFrise();
+  state.importedPatterns.push({
+    name: `Pat ${state.importedPatterns.length + 1} (${state.cols}×${state.rows})`,
+    cols: state.cols,
+    rows: state.rows,
+    cells: cur.cells.map(c => ({ ...c }))
+  });
+  state.selectedImportedIdx = state.importedPatterns.length - 1;
+  renderImportedList();
+  switchTab('tab3');
+});
+
+function renderImportedList() {
+  const box = document.getElementById('importedPatsList');
+  if (!state.importedPatterns.length) { box.innerHTML = `<div class="muted">Ningún patrón importado.</div>`; return; }
+  if (state.selectedImportedIdx >= state.importedPatterns.length) state.selectedImportedIdx = 0;
+  box.innerHTML = '';
+  state.importedPatterns.forEach((ip, i) => {
+    const item = document.createElement('div');
+    item.className = 'imported-pat-item' + (i === state.selectedImportedIdx ? ' active' : '');
+    item.innerHTML = `<span>${ip.name}</span><button class="btn sm" style="padding:1px 4px;">×</button>`;
+    item.addEventListener('click', () => { state.selectedImportedIdx = i; renderImportedList(); });
+    item.querySelector('button').addEventListener('click', ev => {
+      ev.stopPropagation();
+      state.importedPatterns.splice(i, 1);
+      renderImportedList();
+    });
+    box.appendChild(item);
+  });
+}
+
+/* ---------- Pestaña 3 : Composición ---------- */
+function renderFriseBatchButtons() {
+  const box = document.getElementById('friseBatchTiles');
+  box.innerHTML = '';
+  state.friseSlots.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.className = 'btn sm';
+    b.textContent = s.name;
+    b.style.minWidth = '32px';
+    b.addEventListener('click', () => {
+      state.friseSelected.forEach(idx => state.friseCells[idx].typeIdx = i);
+      renderFrise(); snapshotState();
+    });
+    box.appendChild(b);
+  });
+  document.getElementById('friseSlotCountTag').textContent = `${state.friseSlots.length} tipos`;
+}
+
+function onFriseSlotChange() {
+  renderSlots('friseSlotsGrid', state.friseSlots, false, true, onFriseSlotChange);
+  renderFriseBatchButtons();
+  renderFrise();
+  snapshotState();
+}
+
+document.getElementById('addFriseSlotBtn').addEventListener('click', () => {
+  state.friseSlots.push(makeSlot(state.friseSlots.length));
+  onFriseSlotChange();
+});
+document.getElementById('addPatSlotBtn').addEventListener('click', () => {
+  state.patSlots.push(makeSlot(state.patSlots.length, 0));
+  onPatSlotChange();
+});
+
+function initFrise() {
+  const total = state.friseCols * state.friseRows;
+  const old = state.friseCells;
+  state.friseCells = Array.from({ length: total }, (_, i) => old[i] ? { ...old[i] } : { typeIdx: i % Math.min(2, state.friseSlots.length), rot: 0 });
+  state.friseSelected.clear();
+  state.panX = 0; state.panY = 0;
+  applyPanTransform();
+  renderFrise();
+}
+
+function renderFrise() {
+  if (state.friseCells.length !== state.friseCols * state.friseRows) return initFrise();
+  fCv.classList.toggle('editable', !(state.frisePanMode || spaceHeld));
+  updatePanCursor();
+  applyPanTransform();
+  drawGrid(fCv, state.friseCols, state.friseRows, state.friseCells, state.friseSlots, {
+    cellPx: state.friseZoom, offsetMode: state.friseOffset, groutColor: state.friseGroutColor, groutSize: state.friseGroutSize,
+    showNumbers: false, showLabels: state.friseShowLabels, showArrows: state.friseShowArrows, colorMap: state.friseColorMap, extraCells: state.friseExtraCells, selectedSet: state.friseSelected, extraSelectedSet: state.friseExtraSelected, showRuler: true
+  });
+  const wM = (state.friseCols * TILE_CM) / 100, hM = (state.friseRows * TILE_CM) / 100;
+  const area = (wM * hM).toFixed(2);
+  const selArea = (state.friseSelected.size * 0.0225).toFixed(2);
+  document.getElementById('friseSurfaceLabel').textContent = `${wM.toFixed(1)}×${hM.toFixed(1)} m (${area} m²)`;
+  document.getElementById('friseExpSize').textContent = state.friseSelected.size ? `${area} m² (Selección: ${selArea} m² · ${state.friseSelected.size} azulejos)` : `${area} m²`;
+  document.getElementById('friseTitle').textContent = `COMPOSICIÓN (${state.friseCols}×${state.friseRows})`;
+  document.getElementById('friseSelLabel').textContent = state.friseSelected.size ? `Selección: ${state.friseSelected.size} (${selArea} m²)` : 'Selección: Ninguna';
+  document.getElementById('friseZoomPct').textContent = `${Math.round((state.friseZoom / 44) * 100)}%`;
+  document.getElementById('friseStage').classList.toggle('with-guide', state.friseShowGuide);
+  document.getElementById('friseGuidePanel').classList.toggle('hidden', !state.friseShowGuide);
+  if (state.friseShowGuide) {
+    const cnt = new Array(state.friseSlots.length).fill(0);
+    state.friseCells.forEach(c => { if (c.typeIdx < cnt.length) cnt[c.typeIdx]++; });
+    document.getElementById('friseGuideList').innerHTML = state.friseSlots.map((s, i) =>
+      cnt[i] ? `<div class="guide-item" style="grid-template-columns:1fr;">Tipo <strong>${s.name}</strong>: ${cnt[i]} azulejos (${(cnt[i] * 0.0225).toFixed(2)} m²)</div>` : ''
+    ).join('');
+  }
+}
+
+let dragStart = null, dragMoved = false, shiftClicked = false, wasSoleSelected = false, movingCellIdx = null, panStart = { x: 0, y: 0, px: 0, py: 0 };
+
+function hitFrise(e) {
+  const rct = fCv.getBoundingClientRect();
+  const margin = Math.max(18, Math.min(24, Math.round(state.friseZoom * 0.45)));
+  const x = ((e.clientX - rct.left) / rct.width) * fCv.width - margin;
+  const y = ((e.clientY - rct.top) / rct.height) * fCv.height - margin;
+  if (x < 0 || y < 0) return null;
+  const friseColOff = state.friseOffset === 'col-odd' || state.friseOffset === 'col-even';
+  const rawCol = Math.floor(x / state.friseZoom);
+  const colShifted = friseColOff && ((state.friseOffset === 'col-odd' && rawCol % 2 === 1) || (state.friseOffset === 'col-even' && rawCol % 2 === 0));
+  const row = Math.floor((colShifted ? y + state.friseZoom / 2 : y) / state.friseZoom);
+  const shifted = !friseColOff && isRowOffset(row, state.friseOffset);
+  const col = Math.floor((shifted ? x + state.friseZoom / 2 : x) / state.friseZoom);
+  const isWrapEdge = (shifted && col === state.friseCols) || (colShifted && row === state.friseRows);
+  if (row < 0 || col < 0 || (!isWrapEdge && (row >= state.friseRows || col >= state.friseCols))) return null;
+  const idx = Math.min(row, state.friseRows - 1) * state.friseCols + Math.min(col, state.friseCols - 1);
+  return { row, col, idx, isWrapEdge, vKey: `${row}:${col}` };
+}
+
+fWrap.addEventListener('mousedown', e => {
+  if (state.frisePanMode || spaceHeld || e.button === 1) {
+    e.preventDefault();
+    e.stopPropagation();
+    isPanning = true;
+    fWrap.classList.add('panning');
+    panStart = { x: e.clientX, y: e.clientY, px: state.panX, py: state.panY };
+    return;
+  }
+  if (e.target === fCv) {
+    const hit = hitFrise(e); if (!hit) return;
+    dragMoved = false;
+    if (e.ctrlKey || e.metaKey) {
+      e.preventDefault();
+      shiftClicked = true;
+      dragStart = null;
+      movingCellIdx = null;
+      const inSel = hit.isWrapEdge ? state.friseExtraSelected.has(hit.vKey) : state.friseSelected.has(hit.idx);
+      const totalSel = state.friseSelected.size + state.friseExtraSelected.size;
+      if (inSel && totalSel > 1) {
+        // Appliquer le changement de carreau à toute la sélection multiple
+        const clickedCell = hit.isWrapEdge
+          ? (state.friseExtraCells[hit.vKey] || state.friseCells[hit.idx])
+          : state.friseCells[hit.idx];
+        const nextType = (clickedCell.typeIdx + 1) % state.friseSlots.length;
+        state.friseSelected.forEach(idx => { state.friseCells[idx].typeIdx = nextType; });
+        state.friseExtraSelected.forEach(vKey => {
+          if (!state.friseExtraCells[vKey]) {
+            const [r, c] = vKey.split(':').map(Number);
+            const baseIdx = Math.min(r, state.friseRows - 1) * state.friseCols + Math.min(c, state.friseCols - 1);
+            state.friseExtraCells[vKey] = { ...state.friseCells[baseIdx] };
+          }
+          state.friseExtraCells[vKey].typeIdx = nextType;
+        });
+      } else {
+        if (hit.isWrapEdge) {
+          if (!state.friseExtraCells[hit.vKey]) state.friseExtraCells[hit.vKey] = { ...state.friseCells[hit.idx] };
+          state.friseExtraCells[hit.vKey].typeIdx = (state.friseExtraCells[hit.vKey].typeIdx + 1) % state.friseSlots.length;
+        } else {
+          state.friseCells[hit.idx].typeIdx = (state.friseCells[hit.idx].typeIdx + 1) % state.friseSlots.length;
+        }
+      }
+      renderFrise();
+      snapshotState();
+    } else if (e.altKey) {
+      e.preventDefault();
+      shiftClicked = true;
+      dragStart = null;
+      movingCellIdx = null;
+      const set = hit.isWrapEdge ? state.friseExtraSelected : state.friseSelected;
+      const key = hit.isWrapEdge ? hit.vKey : hit.idx;
+      if (set.has(key)) set.delete(key); else set.add(key);
+      renderFrise();
+    } else {
+      shiftClicked = false;
+      movingCellIdx = null;
+      dragStart = hit.isWrapEdge ? null : hit;
+      wasSoleSelected = hit.isWrapEdge
+        ? (state.friseSelected.size === 0 && state.friseExtraSelected.size === 1 && state.friseExtraSelected.has(hit.vKey))
+        : (state.friseExtraSelected.size === 0 && state.friseSelected.size === 1 && state.friseSelected.has(hit.idx));
+      state.friseSelected.clear();
+      state.friseExtraSelected.clear();
+      if (hit.isWrapEdge) state.friseExtraSelected.add(hit.vKey);
+      else state.friseSelected.add(hit.idx);
+      renderFrise();
+    }
+  }
+}, true);
+
+fCv.addEventListener('contextmenu', e => {
+  e.preventDefault();
+  const hit = hitFrise(e); if (!hit) return;
+  if (hit.isWrapEdge) {
+    if (!state.friseExtraCells[hit.vKey]) state.friseExtraCells[hit.vKey] = { ...state.friseCells[hit.idx] };
+    state.friseExtraCells[hit.vKey].typeIdx = (state.friseExtraCells[hit.vKey].typeIdx + 1) % state.friseSlots.length;
+  } else {
+    state.friseCells[hit.idx].typeIdx = (state.friseCells[hit.idx].typeIdx + 1) % state.friseSlots.length;
+  }
+  renderFrise();
+  snapshotState();
+});
+
+window.addEventListener('mousemove', e => {
+  if (isPanning) {
+    e.preventDefault();
+    state.panX = panStart.px + (e.clientX - panStart.x);
+    state.panY = panStart.py + (e.clientY - panStart.y);
+    applyPanTransform();
+    return;
+  }
+  if (movingCellIdx !== null) {
+    const hit = hitFrise(e); if (!hit) return;
+    state.friseSelected.clear(); state.friseSelected.add(hit.idx);
+    renderFrise();
+    return;
+  }
+  if (!dragStart) return;
+  const hit = hitFrise(e); if (!hit) return;
+  if (hit.idx !== dragStart.idx) dragMoved = true;
+  const r0 = Math.min(dragStart.row, hit.row), r1 = Math.max(dragStart.row, hit.row);
+  const c0 = Math.min(dragStart.col, hit.col), c1 = Math.max(dragStart.col, hit.col);
+  state.friseSelected.clear();
+  for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) state.friseSelected.add(r * state.friseCols + c);
+  renderFrise();
+});
+
+window.addEventListener('mouseup', () => {
+  if (isPanning) {
+    isPanning = false;
+    fWrap.classList.remove('panning');
+    return;
+  }
+  if (movingCellIdx !== null) {
+    const targetIdx = Array.from(state.friseSelected)[0];
+    if (targetIdx !== undefined && targetIdx !== movingCellIdx) {
+      const srcCell = { ...state.friseCells[movingCellIdx] };
+      const dstCell = { ...state.friseCells[targetIdx] };
+      state.friseCells[targetIdx] = srcCell;
+      state.friseCells[movingCellIdx] = dstCell;
+      renderFrise(); snapshotState();
+    }
+    movingCellIdx = null;
+    return;
+  }
+  if (!dragMoved && !shiftClicked && wasSoleSelected) {
+    if (state.friseExtraSelected.size === 1 && state.friseSelected.size === 0) {
+      const vKey = Array.from(state.friseExtraSelected)[0];
+      const [r, c] = vKey.split(':').map(Number);
+      const baseIdx = Math.min(r, state.friseRows - 1) * state.friseCols + Math.min(c, state.friseCols - 1);
+      if (!state.friseExtraCells[vKey]) state.friseExtraCells[vKey] = { ...state.friseCells[baseIdx] };
+      state.friseExtraCells[vKey].rot = (state.friseExtraCells[vKey].rot + 1) % 4;
+      renderFrise(); snapshotState();
+    } else if (dragStart && state.friseSelected.size === 1) {
+      const idx = Array.from(state.friseSelected)[0];
+      state.friseCells[idx].rot = (state.friseCells[idx].rot + 1) % 4;
+      renderFrise(); snapshotState();
+    }
+  }
+  dragStart = null; dragMoved = false; shiftClicked = false; wasSoleSelected = false;
+});
+
+/* Zoom / Vista completa */
+document.getElementById('friseZoomInBtn').addEventListener('click', () => { state.friseZoom = Math.min(120, state.friseZoom + 8); renderFrise(); });
+document.getElementById('friseZoomOutBtn').addEventListener('click', () => { state.friseZoom = Math.max(8, state.friseZoom - 8); renderFrise(); });
+document.getElementById('friseFitBtn').addEventListener('click', () => {
+  const w = fWrap.clientWidth - 48, h = fWrap.clientHeight - 48;
+  state.friseZoom = Math.max(8, Math.floor(Math.min(w / state.friseCols, h / state.friseRows)));
+  state.panX = 0; state.panY = 0;
+  renderFrise();
+});
+
+/* Lote Composición */
+document.getElementById('friseClearSelBtn').addEventListener('click', () => { state.friseSelected.clear(); renderFrise(); });
+function eraseFriseSelection() {
+  if (!state.friseSelected.size) return;
+  state.friseSelected.forEach(i => { state.friseCells[i].typeIdx = -1; state.friseCells[i].rot = 0; });
+  renderFrise();
+  snapshotState();
+}
+document.getElementById('friseEraseBtn').addEventListener('click', eraseFriseSelection);
+document.getElementById('friseSelAllBtn').addEventListener('click', () => { state.friseSelected = new Set(state.friseCells.map((_, i) => i)); renderFrise(); });
+document.getElementById('friseSelRowBtn').addEventListener('click', () => {
+  const rows = new Set(Array.from(state.friseSelected).map(i => Math.floor(i / state.friseCols)));
+  rows.forEach(r => { for (let c = 0; c < state.friseCols; c++) state.friseSelected.add(r * state.friseCols + c); });
+  renderFrise();
+});
+document.getElementById('friseSelColBtn').addEventListener('click', () => {
+  const cols = new Set(Array.from(state.friseSelected).map(i => i % state.friseCols));
+  cols.forEach(c => { for (let r = 0; r < state.friseRows; r++) state.friseSelected.add(r * state.friseCols + c); });
+  renderFrise();
+});
+document.querySelectorAll('[data-batch-rot]').forEach(b => b.addEventListener('click', () => {
+  const m = b.dataset.batchRot;
+  state.friseSelected.forEach(i => {
+    if (m === 'plus90') state.friseCells[i].rot = (state.friseCells[i].rot + 1) % 4;
+    if (m === 'set0') state.friseCells[i].rot = 0;
+    if (m === 'set180') state.friseCells[i].rot = 2;
+  });
+  renderFrise(); snapshotState();
+}));
+
+/* Aplicar patrón importado : TODO */
+document.getElementById('friseTileImportedBtn').addEventListener('click', () => {
+  if (!state.importedPatterns.length) return alert('Importa primero un patrón desde la pestaña 02.');
+  const ip = state.importedPatterns[state.selectedImportedIdx] || state.importedPatterns[0];
+  for (let r = 0; r < state.friseRows; r++) for (let c = 0; c < state.friseCols; c++) {
+    state.friseCells[r * state.friseCols + c] = { ...ip.cells[(r % ip.rows) * ip.cols + (c % ip.cols)] };
+  }
+  renderFrise(); snapshotState();
+});
+
+/* Aplicar patrón importado : SOLO SELECCIÓN */
+document.getElementById('friseApplySelBtn').addEventListener('click', () => {
+  if (!state.importedPatterns.length) return alert('Importa primero un patrón desde la pestaña 02.');
+  if (!state.friseSelected.size) return alert('Selecciona primero los azulejos en la composición.');
+  const ip = state.importedPatterns[state.selectedImportedIdx] || state.importedPatterns[0];
+  const idxs = Array.from(state.friseSelected);
+  const minR = Math.min(...idxs.map(i => Math.floor(i / state.friseCols)));
+  const minC = Math.min(...idxs.map(i => i % state.friseCols));
+  idxs.forEach(i => {
+    const r = Math.floor(i / state.friseCols) - minR;
+    const c = (i % state.friseCols) - minC;
+    state.friseCells[i] = { ...ip.cells[(r % ip.rows) * ip.cols + (c % ip.cols)] };
+  });
+  renderFrise(); snapshotState();
+});
+
+document.getElementById('copyFromPatSlotsBtn').addEventListener('click', syncPatSlotsToFrise);
+
+/* Eventos generales */
+document.getElementById('friseBuildBtn').addEventListener('click', () => {
+  state.friseCols = Math.max(2, Math.min(80, +document.getElementById('friseCols').value || 20));
+  state.friseRows = Math.max(1, Math.min(40, +document.getElementById('friseRows').value || 8));
+  initFrise(); snapshotState();
+});
+document.getElementById('friseOffsetSel').addEventListener('change', e => { state.friseOffset = e.target.value; renderFrise(); });
+document.getElementById('friseGroutColor').addEventListener('input', e => { state.friseGroutColor = e.target.value; renderFrise(); });
+document.getElementById('friseGroutSize').addEventListener('change', e => { state.friseGroutSize = +e.target.value; renderFrise(); });
+document.getElementById('frisePanModeCheck').addEventListener('change', e => { state.frisePanMode = e.target.checked; updatePanCursor(); renderFrise(); });
+document.getElementById('friseShowLabels').addEventListener('change', e => { state.friseShowLabels = e.target.checked; renderFrise(); });
+document.getElementById('friseShowArrows').addEventListener('change', e => { state.friseShowArrows = e.target.checked; renderFrise(); });
+document.getElementById('friseRepartoBtn').addEventListener('click', () => {
+  state.friseColorMap = !state.friseColorMap;
+  document.getElementById('friseRepartoBtn').classList.toggle('active', state.friseColorMap);
+  renderFrise();
+});
+document.getElementById('friseToggleGuideBtn').addEventListener('click', () => { state.friseShowGuide = !state.friseShowGuide; renderFrise(); });
+document.getElementById('friseCloseGuideBtn').addEventListener('click', () => { state.friseShowGuide = false; renderFrise(); });
+
+document.getElementById('patGroutColor').addEventListener('input', e => { state.patGroutColor = e.target.value; renderSelectedPattern(); renderPatternsGrid(); });
+document.getElementById('patGroutSize').addEventListener('change', e => { state.patGroutSize = +e.target.value; renderSelectedPattern(); });
+document.getElementById('patOffsetSel').addEventListener('change', e => { state.patOffset = e.target.value; renderSelectedPattern(); renderPatternsGrid(); });
+document.getElementById('rotModeSel').addEventListener('change', e => { state.rotMode = +e.target.value; generatePatterns(); });
+document.getElementById('showNumbersCheck').addEventListener('change', e => { state.showNumbers = e.target.checked; renderSelectedPattern(); });
+document.getElementById('showArrowsCheck').addEventListener('change', e => { state.showArrows = e.target.checked; renderSelectedPattern(); });
+document.getElementById('showTileLabelsCheck').addEventListener('change', e => { state.showTileLabels = e.target.checked; renderSelectedPattern(); });
+document.getElementById('toggleGuideBtn').addEventListener('click', () => { state.showPatGuide = !state.showPatGuide; renderSelectedPattern(); });
+document.getElementById('closeGuideBtn').addEventListener('click', () => { state.showPatGuide = false; renderSelectedPattern(); });
+document.getElementById('autoFillQuotaBtn').addEventListener('click', autoFillQuota);
+document.getElementById('generatePatternsBtn').addEventListener('click', generatePatterns);
+document.getElementById('regenRandomBtn').addEventListener('click', generatePatterns);
+document.querySelectorAll('.subtab-btn').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.subtab-btn').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); state.subtab = b.dataset.subtab;
+  document.getElementById('regenRandomBtn').classList.toggle('hidden', state.subtab !== 'random');
+  state.page = 0; state.selectedIndex = 0; renderPatternsGrid(); renderSelectedPattern();
+}));
+document.querySelectorAll('[data-preset-grid]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-preset-grid]').forEach(x => x.classList.remove('active')); b.classList.add('active');
+  const g = b.dataset.presetGrid; const row = document.getElementById('customDimsRow');
+  if (g === '2x2') { state.cols = 2; state.rows = 2; row.classList.add('hidden'); }
+  else if (g === '3x3') { state.cols = 3; state.rows = 3; row.classList.add('hidden'); }
+  else { row.classList.remove('hidden'); state.cols = +document.getElementById('gridCols').value || 3; state.rows = +document.getElementById('gridRows').value || 2; }
+  state.editMode = false; updateQuotaUI(); autoFillQuota(); generatePatterns();
+}));
+document.getElementById('gridCols').addEventListener('change', e => { state.cols = Math.max(1, Math.min(8, +e.target.value || 2)); updateQuotaUI(); });
+document.getElementById('gridRows').addEventListener('change', e => { state.rows = Math.max(1, Math.min(8, +e.target.value || 2)); updateQuotaUI(); });
+document.getElementById('prevPageBtn').addEventListener('click', () => { if (state.page > 0) { state.page--; renderPatternsGrid(); } });
+document.getElementById('nextPageBtn').addEventListener('click', () => {
+  const totalPages = Math.max(1, Math.ceil(getFilteredPatterns().length / state.pageSize));
+  if (state.page < totalPages - 1) { state.page++; renderPatternsGrid(); }
+});
+
+function loadDemo(target, isFrise) {
+  compressImage(makeDemoTile('#F4EFE6', '#D93829', 'arc'), (img, url) => {
+    target[0].img = img; target[0].dataUrl = url; target[0].count = 2;
+    if (isFrise) onFriseSlotChange(); else onPatSlotChange();
+  });
+  compressImage(makeDemoTile('#232B45', '#C9D2A8', 'tri'), (img, url) => {
+    target[1].img = img; target[1].dataUrl = url; target[1].count = 2;
+    if (isFrise) onFriseSlotChange(); else onPatSlotChange();
+  });
+}
+document.getElementById('patClearBtn').addEventListener('click', () => { state.patSlots.forEach(s => { s.img = null; s.dataUrl = null; s.count = 0; }); onPatSlotChange(); });
+
+/* Exportaciones */
+function dl(content, name, mime) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([content], { type: mime })); a.download = name; a.click();
+}
+document.getElementById('exportCsvBtn').addEventListener('click', () => {
+  const cur = getCurrentPattern(); if (!cur) return;
+  let csv = 'Indice,Fila,Columna,Tipo,Rotacion_Deg\n';
+  cur.cells.forEach((c, i) => csv += `${i + 1},${Math.floor(i / state.cols) + 1},${(i % state.cols) + 1},${slotLabel(c.typeIdx)},${c.rot * 90}\n`);
+  dl(csv, `lael-patron-${state.cols}x${state.rows}.csv`, 'text/csv');
+});
+document.getElementById('exportGuidePngBtn').addEventListener('click', () => {
+  const cur = getCurrentPattern(); if (!cur) return;
+  const q = +document.getElementById('patExportQuality').value || 1;
+  const cv = document.createElement('canvas');
+  drawGrid(cv, state.cols, state.rows, cur.cells, state.patSlots, { cellPx: q === 2 ? 220 : 130, offsetMode: state.patOffset, groutColor: state.patGroutColor, groutSize: state.patGroutSize, showNumbers: state.showNumbers, showArrows: state.showArrows, showLabels: state.showTileLabels });
+  const a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = `lael-patron-${state.cols}x${state.rows}.png`; a.click();
+});
+document.getElementById('exportSvgGuideBtn').addEventListener('click', () => {
+  const cur = getCurrentPattern(); if (!cur) return;
+  const W = state.cols * 150, H = state.rows * 150;
+  let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="${state.patGroutColor}"/>`;
+  cur.cells.forEach((c, i) => {
+    const r = Math.floor(i / state.cols), col = i % state.cols, x = col * 150, y = r * 150, s = state.patSlots[c.typeIdx];
+    svg += `<g transform="translate(${x},${y})">`;
+    if (s && s.dataUrl) svg += `<image href="${s.dataUrl}" width="150" height="150" transform="rotate(${c.rot * 90} 75 75)"/>`;
+    svg += `<rect width="150" height="150" fill="none" stroke="#1E2228"/><text x="75" y="82" text-anchor="middle" font-size="20">${ROT_ARROWS[c.rot]}</text></g>`;
+  });
+  dl(svg + '</svg>', `lael-patron-${state.cols}x${state.rows}.svg`, 'image/svg+xml');
+});
+document.getElementById('friseExportCsvBtn').addEventListener('click', () => {
+  let csv = 'Fila,Columna,Tipo,Rotacion_Deg\n';
+  state.friseCells.forEach((c, i) => csv += `${Math.floor(i / state.friseCols) + 1},${(i % state.friseCols) + 1},${slotLabel(c.typeIdx)},${c.rot * 90}\n`);
+  dl(csv, `lael-composicion-${state.friseCols}x${state.friseRows}.csv`, 'text/csv');
+});
+document.getElementById('friseExportPlanBtn').addEventListener('click', () => {
+  const scale = Math.min(1, 3200 / Math.max(state.friseCols * 96, state.friseRows * 96));
+  const cv = document.createElement('canvas');
+  drawGrid(cv, state.friseCols, state.friseRows, state.friseCells, state.friseSlots, {
+    cellPx: Math.max(36, Math.floor(96 * scale)),
+    offsetMode: state.friseOffset,
+    groutColor: '#FFFFFF',
+    groutSize: 2,
+    showRuler: true,
+    planOnly: true
+  });
+  const a = document.createElement('a');
+  a.href = cv.toDataURL('image/jpeg', 0.9);
+  a.download = `lael-plano-colocador-${state.friseCols}x${state.friseRows}.jpg`;
+  a.click();
+});
+document.getElementById('friseExportImgBtn').addEventListener('click', () => {
+  const fmt = document.getElementById('friseExportFmt').value;
+  const scale = Math.min(1, 3200 / Math.max(state.friseCols * 96, state.friseRows * 96));
+  const cv = document.createElement('canvas');
+  drawGrid(cv, state.friseCols, state.friseRows, state.friseCells, state.friseSlots, { cellPx: Math.max(24, Math.floor(96 * scale)), offsetMode: state.friseOffset, groutColor: state.friseGroutColor, groutSize: state.friseGroutSize, showLabels: state.friseShowLabels, showArrows: state.friseShowArrows });
+  const a = document.createElement('a');
+  a.href = fmt === 'jpg' ? cv.toDataURL('image/jpeg', 0.85) : cv.toDataURL('image/png');
+  a.download = `lael-composicion-${state.friseCols}x${state.friseRows}.${fmt}`; a.click();
+});
+
+
+/* ==================== BIBLIOTECA & GUARDADO (v9) ==================== */
+const DB_NAME = 'lael_azulejos_db_v11';
+const DB_VER = 2;
+let dbInstance = null;
+const memFallback = { projects: new Map(), tiles: new Map(), patterns: new Map() };
+
+function ensureStores(db) {
+  if (!db.objectStoreNames.contains('projects')) db.createObjectStore('projects', { keyPath: 'id' });
+  if (!db.objectStoreNames.contains('tiles')) db.createObjectStore('tiles', { keyPath: 'id' });
+  if (!db.objectStoreNames.contains('patterns')) db.createObjectStore('patterns', { keyPath: 'id' });
+}
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    if (dbInstance) return resolve(dbInstance);
+    if (!window.indexedDB) return reject(new Error('IndexedDB no disponible'));
+    const req = indexedDB.open(DB_NAME, DB_VER);
+    req.onupgradeneeded = e => ensureStores(e.target.result);
+    req.onsuccess = e => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains('projects') || !db.objectStoreNames.contains('tiles') || !db.objectStoreNames.contains('patterns')) {
+        const nextVer = db.version + 1;
+        db.close();
+        const req2 = indexedDB.open(DB_NAME, nextVer);
+        req2.onupgradeneeded = ev => ensureStores(ev.target.result);
+        req2.onsuccess = ev => { dbInstance = ev.target.result; resolve(dbInstance); };
+        req2.onerror = ev => reject(ev.target.error);
+        return;
+      }
+      dbInstance = db;
+      resolve(dbInstance);
+    };
+    req.onerror = e => reject(e.target.error);
+  });
+}
+
+function safeClone(obj) {
+  return JSON.parse(JSON.stringify(obj));
+}
+
+async function dbPut(storeName, obj) {
+  const clean = safeClone(obj);
+  memFallback[storeName]?.set(clean.id, clean);
+  try {
+    const db = await openDB();
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(storeName, 'readwrite');
+      tx.objectStore(storeName).put(clean);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = e => reject(e.target.error);
+    });
+  } catch (err) {
+    console.warn('dbPut fallback:', err);
+    return true;
+  }
+}
+
+async function dbGetAll(storeName) {
+  try {
+    const db = await openDB();
+    const list = await new Promise((resolve, reject) => {
+      const tx = db.transaction(storeName, 'readonly');
+      const req = tx.objectStore(storeName).getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = e => reject(e.target.error);
+    });
+    list.forEach(item => memFallback[storeName]?.set(item.id, item));
+    return list;
+  } catch (err) {
+    return Array.from(memFallback[storeName]?.values() || []);
+  }
+}
+
+async function dbGet(storeName, key) {
+  try {
+    const db = await openDB();
+    const item = await new Promise((resolve, reject) => {
+      const tx = db.transaction(storeName, 'readonly');
+      const req = tx.objectStore(storeName).get(key);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = e => reject(e.target.error);
+    });
+    return item || memFallback[storeName]?.get(key) || null;
+  } catch (err) {
+    return memFallback[storeName]?.get(key) || null;
+  }
+}
+
+async function dbDelete(storeName, key) {
+  memFallback[storeName]?.delete(key);
+  try {
+    const db = await openDB();
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(storeName, 'readwrite');
+      tx.objectStore(storeName).delete(key);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = e => reject(e.target.error);
+    });
+  } catch (err) {
+    return true;
+  }
+}
+
+function serializeProject(name = 'Borrador automático') {
+  return {
+    version: 9,
+    name,
+    date: new Date().toISOString(),
+    cols: state.cols,
+    rows: state.rows,
+    patOffset: state.patOffset,
+    patGroutColor: state.patGroutColor,
+    patGroutSize: state.patGroutSize,
+    rotMode: state.rotMode,
+    patSlots: state.patSlots.map(s => ({ id: s.id, name: s.name, dataUrl: s.dataUrl || null, count: s.count || 0 })),
+    customPatterns: state.patterns.filter(p => p.isCustom),
+    friseCols: state.friseCols,
+    friseRows: state.friseRows,
+    friseOffset: state.friseOffset,
+    friseGroutColor: state.friseGroutColor,
+    friseGroutSize: state.friseGroutSize,
+    friseSlots: state.friseSlots.map(s => ({ id: s.id, name: s.name, dataUrl: s.dataUrl || null })),
+    friseCells: state.friseCells.map(c => ({ typeIdx: c.typeIdx, rot: c.rot })),
+    importedPatterns: state.importedPatterns.map(ip => ({
+      name: ip.name, cols: ip.cols, rows: ip.rows, cells: ip.cells.map(c => ({ ...c }))
+    }))
+  };
+}
+
+function loadRawSlots(rawSlots, targetArr, withCount) {
+  return new Promise(resolve => {
+    targetArr.length = 0;
+    if (!rawSlots || !rawSlots.length) {
+      targetArr.push(makeSlot(0, withCount ? 2 : 0), makeSlot(1, withCount ? 2 : 0));
+      return resolve();
+    }
+    let pending = 0;
+    rawSlots.forEach((s, i) => {
+      const slot = { id: i, name: s.name || slotLabel(i), img: null, dataUrl: s.dataUrl || null, count: withCount ? (s.count || 0) : 0 };
+      targetArr.push(slot);
+      if (s.dataUrl) {
+        pending++;
+        const img = new Image();
+        img.onload = () => { slot.img = img; if (--pending === 0) resolve(); };
+        img.onerror = () => { if (--pending === 0) resolve(); };
+        img.src = s.dataUrl;
+      }
+    });
+    if (pending === 0) resolve();
+  });
+}
+
+async function applyProjectData(data) {
+  if (!data) return;
+  state.cols = Math.max(1, Math.min(8, data.cols || 2));
+  state.rows = Math.max(1, Math.min(8, data.rows || 2));
+  state.patOffset = data.patOffset || 'none';
+  state.patGroutColor = data.patGroutColor || '#D8DCE2';
+  state.patGroutSize = (data.patGroutSize !== undefined) ? data.patGroutSize : 2;
+  state.rotMode = data.rotMode || 4;
+  state.friseCols = Math.max(2, Math.min(80, data.friseCols || 20));
+  state.friseRows = Math.max(1, Math.min(40, data.friseRows || 8));
+  state.friseOffset = data.friseOffset || 'none';
+  state.friseGroutColor = data.friseGroutColor || '#D8DCE2';
+  state.friseGroutSize = (data.friseGroutSize !== undefined) ? data.friseGroutSize : 2;
+
+  document.getElementById('patOffsetSel').value = state.patOffset;
+  document.getElementById('patGroutColor').value = state.patGroutColor;
+  document.getElementById('patGroutSize').value = String(state.patGroutSize);
+  document.getElementById('rotModeSel').value = String(state.rotMode);
+  document.getElementById('friseCols').value = String(state.friseCols);
+  document.getElementById('friseRows').value = String(state.friseRows);
+  document.getElementById('friseOffsetSel').value = state.friseOffset;
+  document.getElementById('friseGroutColor').value = state.friseGroutColor;
+  document.getElementById('friseGroutSize').value = String(state.friseGroutSize);
+
+  await loadRawSlots(data.patSlots, state.patSlots, true);
+  await loadRawSlots(data.friseSlots, state.friseSlots, false);
+
+  state.importedPatterns = (data.importedPatterns || []).map(ip => ({
+    name: ip.name, cols: ip.cols, rows: ip.rows, cells: ip.cells.map(c => ({ ...c }))
+  }));
+  state.selectedImportedIdx = 0;
+
+  if (Array.isArray(data.friseCells) && data.friseCells.length === state.friseCols * state.friseRows) {
+    state.friseCells = data.friseCells.map(c => ({ typeIdx: c.typeIdx || 0, rot: c.rot || 0 }));
+  } else {
+    state.friseCells = [];
+    initFrise();
+  }
+
+  onPatSlotChange();
+  onFriseSlotChange();
+  renderImportedList();
+  generatePatterns();
+  if (Array.isArray(data.customPatterns) && data.customPatterns.length) {
+    const customs = data.customPatterns.map(p => ({ ...p, isCustom: true }));
+    state.patterns = [...customs, ...state.patterns.filter(p => !p.isCustom)];
+    document.getElementById('customCountSpan').textContent = customs.length;
+    renderPatternsGrid();
+    renderSelectedPattern();
+  }
+  renderFrise();
+  snapshotState();
+}
+
+let autoSaveTimer = null;
+function scheduleAutoSave() {
+  clearTimeout(autoSaveTimer);
+  autoSaveTimer = setTimeout(async () => {
+    try {
+      const payload = serializeProject('Borrador automático');
+      payload.id = '__autosave__';
+      await dbPut('projects', payload);
+      const pill = document.getElementById('autoSavePill');
+      if (pill) {
+        const hhmm = new Date().toTimeString().slice(0, 5);
+        pill.innerHTML = `<span class="save-dot"></span>Guardado ${hhmm}`;
+      }
+    } catch (err) {
+      console.warn('AutoSave error:', err);
+    }
+  }, 1200);
+}
+
+const origSnapshotState = snapshotState;
+snapshotState = function() {
+  origSnapshotState();
+  scheduleAutoSave();
+};
+
+function exportProjectJSON() {
+  const name = (document.getElementById('projNameInput')?.value || '').trim() || `lael-proyecto-${new Date().toISOString().slice(0,10)}`;
+  const safeName = name.toLowerCase().replace(/[^a-z0-9-_]+/g, '-').replace(/^-|-$/g, '') || 'lael-proyecto';
+  const payload = serializeProject(name);
+  dl(JSON.stringify(payload), `${safeName}.json`, 'application/json');
+}
+
+function triggerImportJSON() {
+  document.getElementById('importJsonInput').value = '';
+  document.getElementById('importJsonInput').click();
+}
+
+document.getElementById('exportJsonBtn').addEventListener('click', exportProjectJSON);
+document.getElementById('modalExportJsonBtn').addEventListener('click', exportProjectJSON);
+document.getElementById('importJsonBtn').addEventListener('click', triggerImportJSON);
+document.getElementById('modalImportJsonBtn').addEventListener('click', triggerImportJSON);
+
+document.getElementById('importJsonInput').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = async ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      await applyProjectData(data);
+      document.getElementById('libModal').classList.add('hidden');
+      const pill = document.getElementById('autoSavePill');
+      if (pill) pill.innerHTML = `<span class="save-dot"></span>Importado`;
+    } catch (err) {
+      alert('Archivo JSON no válido.');
+    }
+  };
+  r.readAsText(f);
+});
+
+let activeProjFolder = 'Todos';
+let activeTileFolder = 'Todas';
+let activePatFolder = 'Todas';
+function readFolders(key) {
+  try { return JSON.parse(localStorage.getItem(key) || '["General"]'); } catch (_) { return ['General']; }
+}
+function writeFolders(key, arr) {
+  try { localStorage.setItem(key, JSON.stringify(arr)); } catch (_) {}
+}
+let tileFolders = readFolders('lael_tile_folders');
+let patFolders = readFolders('lael_pat_folders');
+
+function renderTileFolderUI() {
+  const tabs = document.getElementById('tileFolderTabs');
+  const sel = document.getElementById('tileFolderSelect');
+  if (!tabs || !sel) return;
+  tabs.innerHTML = '';
+  ['Todas', ...tileFolders].forEach(f => {
+    const b = document.createElement('button');
+    b.className = 'btn sm' + (activeTileFolder === f ? ' active' : '');
+    b.textContent = f;
+    b.addEventListener('click', () => { activeTileFolder = f; renderTileFolderUI(); renderLibTiles(); });
+    tabs.appendChild(b);
+  });
+  sel.innerHTML = tileFolders.map(f => `<option value="${f}">${f}</option>`).join('');
+  if (activeTileFolder !== 'Todas' && tileFolders.includes(activeTileFolder)) sel.value = activeTileFolder;
+}
+
+function renderPatFolderUI() {
+  const tabs = document.getElementById('patFolderTabs');
+  const sel = document.getElementById('patFolderSelect');
+  if (!tabs || !sel) return;
+  tabs.innerHTML = '';
+  ['Todas', ...patFolders].forEach(f => {
+    const b = document.createElement('button');
+    b.className = 'btn sm' + (activePatFolder === f ? ' active' : '');
+    b.textContent = f;
+    b.addEventListener('click', () => { activePatFolder = f; renderPatFolderUI(); renderLibPatterns(); });
+    tabs.appendChild(b);
+  });
+  sel.innerHTML = patFolders.map(f => `<option value="${f}">${f}</option>`).join('');
+  if (activePatFolder !== 'Todas' && patFolders.includes(activePatFolder)) sel.value = activePatFolder;
+}
+
+async function renderLibPatterns() {
+  renderPatFolderUI();
+  let list = (await dbGetAll('patterns')).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  if (activePatFolder !== 'Todas') list = list.filter(p => (p.folder || 'General') === activePatFolder);
+  const box = document.getElementById('libPatternsList');
+  if (!list.length) { box.innerHTML = '<div class="muted">No hay patrones guardados en esta carpeta.</div>'; return; }
+  box.innerHTML = '';
+  list.forEach(p => {
+    const row = document.createElement('div');
+    row.className = 'lib-proj-item';
+    const dStr = p.date ? p.date.slice(0, 16).replace('T', ' ') : '';
+    row.innerHTML = `
+      <div>
+        <strong>${p.name || 'Sin nombre'}</strong> <span class="stat-pill">${p.folder || 'General'}</span>
+        <div class="muted">${dStr} · ${p.cols}×${p.rows}</div>
+      </div>
+      <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
+        <select class="btn sm" data-act="move" title="Mover a otra carpeta" style="height:22px;">
+          ${patFolders.map(f => `<option value="${f}" ${f === (p.folder || 'General') ? 'selected' : ''}>${f}</option>`).join('')}
+        </select>
+        <button class="btn sm primary" data-act="toComp">→ Composición</button>
+        <button class="btn sm" data-act="loadPat">Abrir en Patrones</button>
+        <button class="btn sm" data-act="del">×</button>
+      </div>`;
+    row.querySelector('[data-act="move"]').addEventListener('change', async e => {
+      p.folder = e.target.value;
+      await dbPut('patterns', p);
+      renderLibPatterns();
+    });
+    row.querySelector('[data-act="toComp"]').addEventListener('click', () => {
+      state.importedPatterns.push({
+        name: p.name || `Pat ${p.cols}×${p.rows}`,
+        cols: p.cols,
+        rows: p.rows,
+        cells: p.cells.map(c => ({ ...c }))
+      });
+      state.selectedImportedIdx = state.importedPatterns.length - 1;
+      renderImportedList();
+      document.getElementById('libModal').classList.add('hidden');
+      switchTab('tab3');
+    });
+    row.querySelector('[data-act="loadPat"]').addEventListener('click', () => {
+      state.cols = p.cols;
+      state.rows = p.rows;
+      state.customPattern = p.cells.map(c => ({ ...c }));
+      state.editMode = true;
+      updateQuotaUI();
+      renderSelectedPattern();
+      renderPatternsGrid();
+      document.getElementById('libModal').classList.add('hidden');
+      switchTab('tab2');
+    });
+    row.querySelector('[data-act="del"]').addEventListener('click', async () => {
+      await dbDelete('patterns', p.id);
+      renderLibPatterns();
+    });
+    box.appendChild(row);
+  });
+}
+
+async function renderLibProjects() {
+  let list = (await dbGetAll('projects')).filter(p => p.id !== '__autosave__').sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  if (activeProjFolder !== 'Todos') list = list.filter(p => (p.folder || 'Israel') === activeProjFolder);
+  const box = document.getElementById('libProjectsList');
+  if (!list.length) { box.innerHTML = '<div class="muted">No hay proyectos guardados en esta carpeta.</div>'; return; }
+  box.innerHTML = '';
+  list.forEach(p => {
+    const row = document.createElement('div');
+    row.className = 'lib-proj-item';
+    const dStr = p.date ? p.date.slice(0, 16).replace('T', ' ') : '';
+    const fName = p.folder || 'Israel';
+    row.innerHTML = `
+      <div>
+        <strong>${p.name || 'Sin nombre'}</strong> <span class="stat-pill">${fName}</span>
+        <div class="muted">${dStr} · Composición ${p.friseCols}×${p.friseRows} · ${((p.friseCols * p.friseRows * 0.0225) || 0).toFixed(2)} m²</div>
+      </div>
+      <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
+        <select class="btn sm" data-act="move" title="Mover a otra carpeta" style="height:22px;">
+          ${['Israel', 'Oscar', 'Paul'].map(f => `<option value="${f}" ${f === fName ? 'selected' : ''}>${f}</option>`).join('')}
+        </select>
+        <button class="btn sm primary" data-act="load">Cargar</button>
+        <button class="btn sm" data-act="dl">.JSON</button>
+        <button class="btn sm" data-act="del">×</button>
+      </div>`;
+    row.querySelector('[data-act="move"]').addEventListener('change', async e => {
+      p.folder = e.target.value;
+      await dbPut('projects', p);
+      renderLibProjects();
+    });
+    row.querySelector('[data-act="load"]').addEventListener('click', async () => {
+      await applyProjectData(p);
+      document.getElementById('libModal').classList.add('hidden');
+    });
+    row.querySelector('[data-act="dl"]').addEventListener('click', () => {
+      const safe = (p.name || 'proyecto').toLowerCase().replace(/[^a-z0-9-_]+/g, '-');
+      dl(JSON.stringify(p), `${safe}.json`, 'application/json');
+    });
+    row.querySelector('[data-act="del"]').addEventListener('click', async () => {
+      await dbDelete('projects', p.id);
+      renderLibProjects();
+    });
+    box.appendChild(row);
+  });
+}
+
+async function renderLibTiles() {
+  renderTileFolderUI();
+  let tiles = (await dbGetAll('tiles')).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  if (activeTileFolder !== 'Todas') tiles = tiles.filter(t => (t.folder || 'General') === activeTileFolder);
+  const grid = document.getElementById('libTilesGrid');
+  if (!tiles.length) { grid.innerHTML = '<div class="muted">No hay azulejos en esta colección.</div>'; return; }
+  grid.innerHTML = '';
+  tiles.forEach(t => {
+    const card = document.createElement('div');
+    card.className = 'lib-tile-card';
+    card.innerHTML = `
+      <img src="${t.dataUrl}" alt="${t.name}">
+      <div style="font-size:10px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${t.name}</div>
+      <select data-act="move" title="Mover a otra colección" style="height:20px;font-size:9px;width:100%;">
+        ${tileFolders.map(f => `<option value="${f}" ${f === (t.folder || 'General') ? 'selected' : ''}>${f}</option>`).join('')}
+      </select>
+      <div style="display:flex;gap:3px;">
+        <button class="btn sm" data-act="toPat" style="flex:1;">→ Pat</button>
+        <button class="btn sm" data-act="toComp" style="flex:1;">→ Comp</button>
+        <button class="btn sm" data-act="del">×</button>
+      </div>`;
+    const sendTile = (arr, isComp) => {
+      let slot = arr.find(s => !s.img);
+      if (!slot) {
+        slot = makeSlot(arr.length, isComp ? 0 : 1);
+        arr.push(slot);
+      }
+      const img = new Image();
+      img.onload = () => {
+        slot.img = img;
+        slot.dataUrl = t.dataUrl;
+        if (isComp) onFriseSlotChange(); else onPatSlotChange();
+        scheduleAutoSave();
+      };
+      img.src = t.dataUrl;
+    };
+    card.querySelector('[data-act="move"]').addEventListener('change', async e => {
+      t.folder = e.target.value;
+      await dbPut('tiles', t);
+      renderLibTiles();
+    });
+    card.querySelector('[data-act="toPat"]').addEventListener('click', () => sendTile(state.patSlots, false));
+    card.querySelector('[data-act="toComp"]').addEventListener('click', () => sendTile(state.friseSlots, true));
+    card.querySelector('[data-act="del"]').addEventListener('click', async () => {
+      await dbDelete('tiles', t.id);
+      renderLibTiles();
+    });
+    grid.appendChild(card);
+  });
+}
+
+document.getElementById('openLibBtn').addEventListener('click', () => {
+  document.getElementById('libModal').classList.remove('hidden');
+  renderLibProjects();
+  renderLibTiles();
+  renderLibPatterns();
+});
+document.getElementById('closeLibBtn').addEventListener('click', () => {
+  document.getElementById('libModal').classList.add('hidden');
+});
+document.getElementById('libModal').addEventListener('click', e => {
+  if (e.target.id === 'libModal') document.getElementById('libModal').classList.add('hidden');
+});
+document.querySelectorAll('[data-libtab]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-libtab]').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  const t = b.dataset.libtab;
+  document.getElementById('libProjectsPane').classList.toggle('hidden', t !== 'projects');
+  document.getElementById('libTilesPane').classList.toggle('hidden', t !== 'tiles');
+  document.getElementById('libPatternsPane').classList.toggle('hidden', t !== 'patterns');
+}));
+
+document.querySelectorAll('[data-projfolder]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-projfolder]').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  activeProjFolder = b.dataset.projfolder;
+  if (activeProjFolder !== 'Todos') document.getElementById('projFolderSelect').value = activeProjFolder;
+  renderLibProjects();
+}));
+document.getElementById('newTileFolderBtn').addEventListener('click', () => {
+  const name = prompt('Nombre de la nueva colección:');
+  if (!name) return;
+  const clean = name.trim();
+  if (clean && !tileFolders.includes(clean)) {
+    tileFolders.push(clean);
+    writeFolders('lael_tile_folders', tileFolders);
+  }
+  activeTileFolder = clean;
+  renderTileFolderUI();
+  renderLibTiles();
+});
+document.getElementById('newPatFolderBtn').addEventListener('click', () => {
+  const name = prompt('Nombre de la nueva carpeta de patrones:');
+  if (!name) return;
+  const clean = name.trim();
+  if (clean && !patFolders.includes(clean)) {
+    patFolders.push(clean);
+    writeFolders('lael_pat_folders', patFolders);
+  }
+  activePatFolder = clean;
+  renderPatFolderUI();
+  renderLibPatterns();
+});
+document.getElementById('saveCurrentPatToLibBtn').addEventListener('click', async () => {
+  const cur = getCurrentPattern();
+  if (!cur) return alert('No hay patrón actual.');
+  const inp = document.getElementById('libPatNameInput');
+  const name = inp.value.trim() || `Patrón ${state.cols}×${state.rows}`;
+  const folder = document.getElementById('patFolderSelect').value || 'General';
+  await dbPut('patterns', {
+    id: 'pat_' + Date.now(),
+    name,
+    folder,
+    cols: state.cols,
+    rows: state.rows,
+    cells: cur.cells.map(c => ({ ...c })),
+    date: new Date().toISOString()
+  });
+  inp.value = '';
+  renderLibPatterns();
+  const pill = document.getElementById('autoSavePill');
+  if (pill) pill.innerHTML = `<span class="save-dot"></span>Patrón guardado`;
+});
+document.getElementById('saveProjDbBtn').addEventListener('click', async () => {
+  const inp = document.getElementById('projNameInput');
+  const name = inp.value.trim() || `Proyecto ${new Date().toLocaleDateString('es-ES')}`;
+  const folder = document.getElementById('projFolderSelect').value || 'Israel';
+  const payload = serializeProject(name);
+  payload.id = 'proj_' + Date.now();
+  payload.folder = folder;
+  await dbPut('projects', payload);
+  inp.value = '';
+  renderLibProjects();
+  const pill = document.getElementById('autoSavePill');
+  if (pill) pill.innerHTML = `<span class="save-dot"></span>Proyecto guardado`;
+});
+
+document.getElementById('addLibTileBtn').addEventListener('click', () => {
+  document.getElementById('libTileFileInput').value = '';
+  document.getElementById('libTileFileInput').click();
+});
+document.getElementById('libTileFileInput').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => compressImage(ev.target.result, async (_, url) => {
+    const inp = document.getElementById('libTileNameInput');
+    const name = inp.value.trim() || f.name.replace(/\.[^.]+$/, '');
+    const folder = document.getElementById('tileFolderSelect').value || 'General';
+    await dbPut('tiles', { id: 'tile_' + Date.now(), name, folder, dataUrl: url, date: new Date().toISOString() });
+    inp.value = '';
+    renderLibTiles();
+  });
+  r.readAsDataURL(f);
+});
+
+document.getElementById('saveCurrentTilesToLibBtn').addEventListener('click', async () => {
+  const all = [...state.patSlots, ...state.friseSlots].filter(s => s.dataUrl);
+  const seen = new Set();
+  let added = 0;
+  for (const s of all) {
+    if (seen.has(s.dataUrl)) continue;
+    seen.add(s.dataUrl);
+    const folder = document.getElementById('tileFolderSelect').value || 'General';
+    await dbPut('tiles', { id: 'tile_' + Date.now() + '_' + added, name: `Azulejo ${s.name}`, folder, dataUrl: s.dataUrl, date: new Date().toISOString() });
+    added++;
+  }
+  renderLibTiles();
+});
+
+
+/* ---------- Modal Atajos ---------- */
+document.getElementById('openShortcutsBtn').addEventListener('click', () => {
+  document.getElementById('shortcutsModal').classList.remove('hidden');
+});
+document.getElementById('closeShortcutsBtn').addEventListener('click', () => {
+  document.getElementById('shortcutsModal').classList.add('hidden');
+});
+document.getElementById('shortcutsModal').addEventListener('click', e => {
+  if (e.target.id === 'shortcutsModal') document.getElementById('shortcutsModal').classList.add('hidden');
+});
+
+/* Inicio */
+renderSlots('patSlotsGrid', state.patSlots, true, false, onPatSlotChange);
+onFriseSlotChange();
+generatePatterns();
+initFrise();
+updateQuotaUI();
+updateUndoButtons();
+openDB().then(() => dbGet('projects', '__autosave__')).then(saved => {
+  if (saved && saved.friseCells && saved.friseCells.length) {
+    applyProjectData(saved);
+    const pill = document.getElementById('autoSavePill');
+    if (pill) pill.innerHTML = `<span class="save-dot"></span>Restaurado`;
+  }
+}).catch(() => {});
+</script>
+</body>
+</html>
