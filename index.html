@@ -869,7 +869,10 @@
       </section>
 
       <section class="module">
-        <div class="module-title">3. Patrones importados <span class="tag">clic = activar</span></div>
+        <div class="module-title">
+          <span>3. Patrones importados <span class="tag">clic = activar</span></span>
+          <button class="btn sm" id="openImportedPreviewBtn" title="Ver patrón importado en ventana emergente">👁 Pop-up</button>
+        </div>
         <div class="imported-pats-list" id="importedPatsList">
           <div class="muted">Ningún patrón importado.</div>
         </div>
@@ -1081,6 +1084,32 @@
           <tr><td>Deshacer / Rehacer</td><td><span class="kbd">Ctrl+Z</span> / <span class="kbd">Ctrl+Mayús+Z</span></td><td>Global</td></tr>
         </tbody>
       </table>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="importedPreviewModal">
+  <div class="modal-window" style="width:min(640px, 95vw);">
+    <div class="modal-head">
+      <span id="impPreviewTitle">VISTA PREVIA // PATRÓN IMPORTADO</span>
+      <button class="btn sm" id="closeImportedPreviewBtn">×</button>
+    </div>
+    <div class="modal-body" style="align-items:center;gap:10px;">
+      <div class="row" style="width:100%;justify-content:space-between;flex-wrap:wrap;">
+        <div id="impPreviewSelector" style="display:flex;gap:4px;flex-wrap:wrap;"></div>
+        <span class="stat-pill" id="impPreviewMeta">—</span>
+      </div>
+      <div class="canvas-wrap center-flex" style="width:100%;min-height:280px;padding:14px;">
+        <canvas id="impPreviewCanvas" class="pat-cv" width="360" height="360"></canvas>
+      </div>
+      <div id="impPreviewCounts" class="muted" style="width:100%;"></div>
+    </div>
+    <div class="modal-foot">
+      <span class="muted">No modifica la composición hasta que pulses Aplicar.</span>
+      <div style="display:flex;gap:6px;">
+        <button class="btn sm" id="impPreviewApplySelBtn">Aplicar a selección</button>
+        <button class="btn sm primary" id="impPreviewApplyAllBtn">Aplicar a todo</button>
+      </div>
     </div>
   </div>
 </div>
@@ -1924,18 +1953,94 @@ function syncPatSlotsToFrise() {
 
 document.getElementById('sendToFriseBtn').addEventListener('click', () => {
   const cur = getCurrentPattern(); if (!cur) return;
-  // Copia automática de las fotos de azulejos a la Composición
-  syncPatSlotsToFrise();
+  // Copiar solo las fotos de azulejos a la Composición sin sobrescribir la cuadrícula actual
+  state.patSlots.forEach((p, i) => {
+    if (!state.friseSlots[i]) state.friseSlots.push(makeSlot(i));
+    if (p.img) {
+      state.friseSlots[i].img = p.img;
+      state.friseSlots[i].dataUrl = p.dataUrl;
+    }
+  });
+  renderSlots('friseSlotsGrid', state.friseSlots, false, true, onFriseSlotChange);
+  renderFriseBatchButtons();
+  const slotsSnapshot = state.patSlots.map(s => ({ name: s.name, dataUrl: s.dataUrl || null }));
   state.importedPatterns.push({
     name: `Pat ${state.importedPatterns.length + 1} (${state.cols}×${state.rows})`,
     cols: state.cols,
     rows: state.rows,
+    offsetMode: state.patOffset,
+    groutColor: state.patGroutColor,
+    groutSize: state.patGroutSize,
+    slots: slotsSnapshot,
     cells: cur.cells.map(c => ({ ...c }))
   });
   state.selectedImportedIdx = state.importedPatterns.length - 1;
   renderImportedList();
   switchTab('tab3');
+  scheduleAutoSave();
 });
+
+function buildPreviewSlots(ip) {
+  const base = state.friseSlots.map(s => ({ ...s }));
+  if (Array.isArray(ip.slots)) {
+    ip.slots.forEach((snap, i) => {
+      if (snap && snap.dataUrl) {
+        if (!base[i]) base[i] = makeSlot(i);
+        if (!base[i].dataUrl) {
+          const im = new Image();
+          im.src = snap.dataUrl;
+          base[i] = { id: i, name: snap.name || slotLabel(i), img: im, dataUrl: snap.dataUrl, count: 0 };
+        }
+      }
+    });
+  }
+  return base;
+}
+
+function openImportedPreviewModal(idx) {
+  if (!state.importedPatterns.length) return alert('No hay patrones importados para previsualizar.');
+  if (typeof idx === 'number') state.selectedImportedIdx = idx;
+  if (state.selectedImportedIdx >= state.importedPatterns.length) state.selectedImportedIdx = 0;
+  const ip = state.importedPatterns[state.selectedImportedIdx];
+  const modal = document.getElementById('importedPreviewModal');
+  modal.classList.remove('hidden');
+
+  document.getElementById('impPreviewTitle').textContent = `VISTA PREVIA // ${ip.name}`;
+  document.getElementById('impPreviewMeta').textContent = `${ip.cols}×${ip.rows} (${ip.cols * TILE_CM}×${ip.rows * TILE_CM} cm)`;
+
+  const selBox = document.getElementById('impPreviewSelector');
+  selBox.innerHTML = '';
+  state.importedPatterns.forEach((item, i) => {
+    const b = document.createElement('button');
+    b.className = 'btn sm' + (i === state.selectedImportedIdx ? ' active' : '');
+    b.textContent = `#${i + 1} ${item.cols}×${item.rows}`;
+    b.addEventListener('click', () => openImportedPreviewModal(i));
+    selBox.appendChild(b);
+  });
+
+  const pvSlots = buildPreviewSlots(ip);
+  const pvCv = document.getElementById('impPreviewCanvas');
+  const cellPx = Math.max(48, Math.floor(340 / Math.max(ip.cols, ip.rows)));
+  drawGrid(pvCv, ip.cols, ip.rows, ip.cells, pvSlots, {
+    cellPx,
+    offsetMode: ip.offsetMode || 'none',
+    groutColor: ip.groutColor || state.friseGroutColor,
+    groutSize: ip.groutSize !== undefined ? ip.groutSize : state.friseGroutSize,
+    showNumbers: false,
+    showLabels: false,
+    showArrows: false
+  });
+
+  const counts = {};
+  ip.cells.forEach(c => {
+    if (c.typeIdx >= 0) {
+      const lbl = slotLabel(c.typeIdx);
+      counts[lbl] = (counts[lbl] || 0) + 1;
+    }
+  });
+  const summary = Object.entries(counts).map(([k, v]) => `<strong>${k}</strong>: ${v}`).join(' · ');
+  document.getElementById('impPreviewCounts').innerHTML = `Reparto: ${summary || 'Vacío'}`;
+}
 
 function renderImportedList() {
   const box = document.getElementById('importedPatsList');
@@ -1945,9 +2050,13 @@ function renderImportedList() {
   state.importedPatterns.forEach((ip, i) => {
     const item = document.createElement('div');
     item.className = 'imported-pat-item' + (i === state.selectedImportedIdx ? ' active' : '');
-    item.innerHTML = `<span>${ip.name}</span><button class="btn sm" style="padding:1px 4px;">×</button>`;
+    item.innerHTML = `<span>${ip.name}</span><div style="display:flex;gap:3px;"><button class="btn sm" data-act="prev" style="padding:1px 5px;" title="Ver en pop-up">👁</button><button class="btn sm" data-act="del" style="padding:1px 4px;">×</button></div>`;
     item.addEventListener('click', () => { state.selectedImportedIdx = i; renderImportedList(); });
-    item.querySelector('button').addEventListener('click', ev => {
+    item.querySelector('[data-act="prev"]').addEventListener('click', ev => {
+      ev.stopPropagation();
+      openImportedPreviewModal(i);
+    });
+    item.querySelector('[data-act="del"]').addEventListener('click', ev => {
       ev.stopPropagation();
       state.importedPatterns.splice(i, 1);
       renderImportedList();
@@ -1955,6 +2064,22 @@ function renderImportedList() {
     box.appendChild(item);
   });
 }
+
+document.getElementById('openImportedPreviewBtn').addEventListener('click', () => openImportedPreviewModal());
+document.getElementById('closeImportedPreviewBtn').addEventListener('click', () => {
+  document.getElementById('importedPreviewModal').classList.add('hidden');
+});
+document.getElementById('importedPreviewModal').addEventListener('click', e => {
+  if (e.target.id === 'importedPreviewModal') document.getElementById('importedPreviewModal').classList.add('hidden');
+});
+document.getElementById('impPreviewApplyAllBtn').addEventListener('click', () => {
+  document.getElementById('importedPreviewModal').classList.add('hidden');
+  document.getElementById('friseTileImportedBtn').click();
+});
+document.getElementById('impPreviewApplySelBtn').addEventListener('click', () => {
+  document.getElementById('importedPreviewModal').classList.add('hidden');
+  document.getElementById('friseApplySelBtn').click();
+});
 
 /* ---------- Pestaña 3 : Composición ---------- */
 function renderFriseBatchButtons() {
