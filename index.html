@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LAEL AZULEJOS — v14 : Patrones y Composición</title>
+<title>LAEL - COMPOSITOR V24</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -157,18 +157,82 @@
   .module.collapsed > :not(.module-title) { display: none !important; }
   .module.collapsed .module-title { border-bottom: none; padding-bottom: 0; }
   .edit-toolbar {
-    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
-    background: var(--bg-panel); border: 1px solid var(--border);
-    padding: 5px 8px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    padding: 4px 7px;
+    width: 100%;
+    max-width: 100%;
+    flex-shrink: 0;
   }
   .tb-group {
-    display: inline-flex; align-items: center; gap: 3px; flex-wrap: wrap;
-    padding-right: 6px; border-right: 1px solid var(--border-dark);
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 3px;
+    padding-right: 8px;
+    border-right: 1px solid var(--border-dark);
+    flex-wrap: wrap;
+    min-width: 0;
   }
   .tb-group:last-child { border-right: none; padding-right: 0; }
   .tb-label {
-    font-size: 9px; font-weight: 700; text-transform: uppercase;
-    color: var(--text-muted); margin-right: 2px; letter-spacing: 0.04em;
+    font-size: 8px; font-weight: 700; text-transform: uppercase;
+    color: var(--text-muted); letter-spacing: 0.04em;
+    margin-right: 2px;
+    white-space: nowrap;
+  }
+  .tb-items {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    align-items: center;
+  }
+  .edit-toolbar .btn.sm {
+    padding: 1px 5px;
+    font-size: 10px;
+    height: 21px;
+    line-height: 1;
+  }
+  .edit-toolbar .stat-pill {
+    padding: 1px 5px;
+    font-size: 10px;
+    height: 21px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .edit-toolbar select.mirror-mode-sel {
+    height: 21px !important;
+    font-size: 10px !important;
+    padding: 0 18px 0 4px !important;
+  }
+  /* Collapsible patterns panel */
+  .patterns-panel.collapsed {
+    min-height: 0 !important;
+    max-height: none !important;
+    height: auto !important;
+  }
+  .patterns-panel.collapsed .patterns-grid {
+    display: none !important;
+  }
+  .patterns-panel {
+    transition: min-height 0.15s ease;
+    max-height: 190px;
+    min-height: 145px;
+  }
+  /* Ensure pattern canvas always fits inside its container */
+  .canvas-wrap.center-flex {
+    padding: 8px;
+    gap: 4px;
+    overflow: hidden;
+  }
+  #patternCanvas {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
   }
   .comp-tabs-bar {
     display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
@@ -327,6 +391,8 @@
     display: flex;
     flex-direction: column;
     min-height: 0;
+    min-width: 0;
+    overflow: hidden;
   }
 
   .box-header {
@@ -720,7 +786,7 @@
   <header class="topbar">
     <div class="brand">
       <span class="brand-badge">LAEL</span>
-      <span>AZULEJOS // v14</span>
+      <span>COMPOSITOR V24</span>
     </div>
     <div class="tabs">
       <button class="tab-btn active" data-tab="tab2">02 // PATRONES FOTO</button>
@@ -845,9 +911,13 @@
               </div>
               <div class="tb-group">
                 <span class="tb-label">Posición</span>
-                <button class="btn sm" data-pat-rot="plus90">+90°</button>
-                <button class="btn sm" data-pat-rot="set0">0°</button>
-                <button class="btn sm" data-pat-rot="set180">180°</button>
+                <button class="btn sm" data-pat-rot="minus90" title="Girar cada azulejo -90° (antihorario)">-90°</button>
+                <button class="btn sm" data-pat-rot="plus90" title="Girar cada azulejo +90° (horario)">+90°</button>
+                <button class="btn sm" data-pat-rot="set0" title="Orientación 0°">0°</button>
+                <button class="btn sm" data-pat-rot="set180" title="Orientación 180°">180°</button>
+                <button class="btn sm" data-pat-block-rot="-90" title="Pivotar el bloque seleccionado -90° (↺)">↺ Bloque 90°</button>
+                <button class="btn sm" data-pat-block-rot="90" title="Pivotar el bloque seleccionado +90° (↻)">↻ Bloque 90°</button>
+                <button class="btn sm" data-pat-block-rot="180" title="Pivotar el bloque seleccionado 180°">↻ Bloque 180°</button>
                 <button class="btn sm" data-pat-dir="0" title="Alt+↑">↑</button>
                 <button class="btn sm" data-pat-dir="1" title="Alt+→">→</button>
                 <button class="btn sm" data-pat-dir="2" title="Alt+↓">↓</button>
@@ -897,6 +967,7 @@
             <button class="btn sm" id="prevPageBtn">&lt;</button>
             <span id="pageText">1/1</span>
             <button class="btn sm" id="nextPageBtn">&gt;</button>
+            <button class="btn sm" id="togglePatternsPanelBtn" title="Reduire / afficher la barre des patterns">▾ Reducir</button>
           </div>
         </div>
         <div class="patterns-grid" id="patternsGrid"></div>
@@ -1051,9 +1122,13 @@
             </div>
             <div class="tb-group">
               <span class="tb-label">Posición</span>
-              <button class="btn sm" data-batch-rot="plus90">+90°</button>
-              <button class="btn sm" data-batch-rot="set0">0°</button>
-              <button class="btn sm" data-batch-rot="set180">180°</button>
+              <button class="btn sm" data-batch-rot="minus90" title="Girar cada azulejo -90° (antihorario)">-90°</button>
+              <button class="btn sm" data-batch-rot="plus90" title="Girar cada azulejo +90° (horario)">+90°</button>
+              <button class="btn sm" data-batch-rot="set0" title="Orientación 0°">0°</button>
+              <button class="btn sm" data-batch-rot="set180" title="Orientación 180°">180°</button>
+              <button class="btn sm" data-frise-block-rot="-90" title="Pivotar el bloque seleccionado -90° (↺)">↺ Bloque 90°</button>
+              <button class="btn sm" data-frise-block-rot="90" title="Pivotar el bloque seleccionado +90° (↻)">↻ Bloque 90°</button>
+              <button class="btn sm" data-frise-block-rot="180" title="Pivotar el bloque seleccionado 180°">↻ Bloque 180°</button>
               <button class="btn sm" data-frise-dir="0" title="Alt+↑">↑</button>
               <button class="btn sm" data-frise-dir="1" title="Alt+→">→</button>
               <button class="btn sm" data-frise-dir="2" title="Alt+↓">↓</button>
@@ -1381,6 +1456,54 @@ function getSelectionRect(selSet, cols, rows) {
   const rs = idxs.map(i => Math.floor(i / cols));
   const cs = idxs.map(i => i % cols);
   return { minR: Math.min(...rs), maxR: Math.max(...rs), minC: Math.min(...cs), maxC: Math.max(...cs), idxs };
+}
+
+function rotateBlockCells(cells, cols, rows, selSet, angleDeg) {
+  const rect = getSelectionRect(selSet, cols, rows);
+  if (!rect) return false;
+  const { minR, maxR, minC, maxC } = rect;
+  const h = maxR - minR + 1;
+  const w = maxC - minC + 1;
+  const srcBlock = [];
+  for (let r = 0; r < h; r++) {
+    srcBlock[r] = [];
+    for (let c = 0; c < w; c++) {
+      srcBlock[r][c] = { ...cells[(minR + r) * cols + (minC + c)] };
+    }
+  }
+  const newH = (angleDeg === 180) ? h : w;
+  const newW = (angleDeg === 180) ? w : h;
+  const anchorR = Math.min(minR, Math.max(0, rows - newH));
+  const anchorC = Math.min(minC, Math.max(0, cols - newW));
+  if (newH > rows || newW > cols) {
+    alert('La selección rotada no cabe en las dimensiones actuales de la cuadrícula.');
+    return false;
+  }
+  const rotDelta = angleDeg === 90 ? 1 : (angleDeg === -90 ? 3 : 2);
+  const nextSel = new Set();
+  // Si el bloque cambia de forma (rectangular), vaciamos las celdas anteriores que ya no formen parte
+  if (angleDeg !== 180 && (h !== w)) {
+    for (let r = 0; r < h; r++) {
+      for (let c = 0; c < w; c++) {
+        cells[(minR + r) * cols + (minC + c)] = { typeIdx: -1, rot: 0 };
+      }
+    }
+  }
+  for (let r = 0; r < h; r++) {
+    for (let c = 0; c < w; c++) {
+      let nr, nc;
+      if (angleDeg === 90) { nr = c; nc = h - 1 - r; }
+      else if (angleDeg === -90) { nr = w - 1 - c; nc = r; }
+      else { nr = h - 1 - r; nc = w - 1 - c; }
+      const dstIdx = (anchorR + nr) * cols + (anchorC + nc);
+      const cell = srcBlock[r][c];
+      cells[dstIdx] = { typeIdx: cell.typeIdx, rot: ((cell.rot || 0) + rotDelta) % 4 };
+      nextSel.add(dstIdx);
+    }
+  }
+  selSet.clear();
+  nextSel.forEach(i => selSet.add(i));
+  return true;
 }
 
 function mirrorCells(cells, cols, rows, selSet, axis) {
@@ -2062,12 +2185,15 @@ function getCurrentPattern() {
 function renderSelectedPattern() {
   const pat = getCurrentPattern();
   const canvas = document.getElementById('patternCanvas');
-  const cellPx = Math.max(48, Math.floor(420 / Math.max(state.cols, state.rows)));
+  const wrap = canvas.parentElement;
+  const availH = wrap ? Math.max(140, wrap.clientHeight - (state.editMode ? 90 : 28)) : 380;
+  const availW = wrap ? Math.max(140, wrap.clientWidth - 28) : 420;
+  const cellPx = Math.max(24, Math.floor(Math.min(availW / state.cols, availH / state.rows)));
   canvas.classList.toggle('editable', state.editMode);
   document.getElementById('editHintBar').classList.toggle('hidden', !state.editMode);
   document.getElementById('patEditToolbar').classList.toggle('hidden', !state.editMode);
   const patSelLbl = document.getElementById('patSelLabel');
-  if (patSelLbl) patSelLbl.textContent = state.patSelected.size ? `Selección: ${state.patSelected.size}` : 'Selección: 0';
+  if (patSelLbl) patSelLbl.textContent = state.patSelected.size ? `${state.patSelected.size}` : '0';
   renderPatBatchButtons();
   document.getElementById('saveCustomPatternBtn').classList.toggle('hidden', !state.editMode);
   document.getElementById('toggleEditModeBtn').classList.toggle('dark-active', state.editMode);
@@ -2475,7 +2601,7 @@ function renderFrise() {
   document.getElementById('friseSurfaceLabel').textContent = `${wM.toFixed(1)}×${hM.toFixed(1)} m (${area} m²)`;
   document.getElementById('friseExpSize').textContent = state.friseSelected.size ? `${area} m² (Selección: ${selArea} m² · ${state.friseSelected.size} azulejos)` : `${area} m²`;
   document.getElementById('friseTitle').textContent = `COMPOSICIÓN (${state.friseCols}×${state.friseRows})`;
-  document.getElementById('friseSelLabel').textContent = state.friseSelected.size ? `Selección: ${state.friseSelected.size} (${selArea} m²)` : 'Selección: Ninguna';
+  document.getElementById('friseSelLabel').textContent = state.friseSelected.size ? `${state.friseSelected.size}` : 'Ninguna';
   document.getElementById('friseZoomPct').textContent = `${Math.round((state.friseZoom / 44) * 100)}%`;
   document.getElementById('friseStage').classList.toggle('with-guide', state.friseShowGuide);
   document.getElementById('friseGuidePanel').classList.toggle('hidden', !state.friseShowGuide);
@@ -2829,11 +2955,17 @@ document.getElementById('friseSelColBtn').addEventListener('click', () => {
 document.querySelectorAll('[data-batch-rot]').forEach(b => b.addEventListener('click', () => {
   const m = b.dataset.batchRot;
   state.friseSelected.forEach(i => {
+    if (m === 'minus90') state.friseCells[i].rot = (state.friseCells[i].rot + 3) % 4;
     if (m === 'plus90') state.friseCells[i].rot = (state.friseCells[i].rot + 1) % 4;
     if (m === 'set0') state.friseCells[i].rot = 0;
     if (m === 'set180') state.friseCells[i].rot = 2;
   });
   renderFrise(); snapshotState();
+}));
+document.querySelectorAll('[data-frise-block-rot]').forEach(b => b.addEventListener('click', () => {
+  if (rotateBlockCells(state.friseCells, state.friseCols, state.friseRows, state.friseSelected, +b.dataset.friseBlockRot)) {
+    renderFrise(); snapshotState();
+  }
 }));
 
 /* Aplicar patrón importado : TODO */
@@ -3641,11 +3773,18 @@ document.querySelectorAll('[data-pat-rot]').forEach(b => b.addEventListener('cli
   if (!state.customPattern) return;
   const m = b.dataset.patRot;
   state.patSelected.forEach(i => {
+    if (m === 'minus90') state.customPattern[i].rot = (state.customPattern[i].rot + 3) % 4;
     if (m === 'plus90') state.customPattern[i].rot = (state.customPattern[i].rot + 1) % 4;
     if (m === 'set0') state.customPattern[i].rot = 0;
     if (m === 'set180') state.customPattern[i].rot = 2;
   });
   renderSelectedPattern(); snapshotState();
+}));
+document.querySelectorAll('[data-pat-block-rot]').forEach(b => b.addEventListener('click', () => {
+  if (!state.customPattern) return;
+  if (rotateBlockCells(state.customPattern, state.cols, state.rows, state.patSelected, +b.dataset.patBlockRot)) {
+    renderSelectedPattern(); snapshotState();
+  }
 }));
 document.querySelectorAll('[data-pat-dir]').forEach(b => b.addEventListener('click', () => {
   if (!state.customPattern) return;
@@ -3779,6 +3918,14 @@ getFilteredPatterns = function() {
   if (state.subtab === 'favorites') return state.favorites;
   return _origGetFilteredPatterns();
 };
+
+document.getElementById('togglePatternsPanelBtn').addEventListener('click', () => {
+  const panel = document.querySelector('.patterns-panel');
+  const btn = document.getElementById('togglePatternsPanelBtn');
+  const collapsed = panel.classList.toggle('collapsed');
+  btn.textContent = collapsed ? '▸ Mostrar' : '▾ Reducir';
+  setTimeout(() => renderSelectedPattern(), 30);
+});
 
 /* Inicio */
 renderSlots('patSlotsGrid', state.patSlots, true, false, onPatSlotChange);
