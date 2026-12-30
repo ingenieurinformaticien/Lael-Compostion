@@ -854,6 +854,10 @@
                 <button class="btn sm" data-pat-dir="3" title="Alt+←">←</button>
                 <button class="btn sm" data-pat-mirror="h">Espejo H</button>
                 <button class="btn sm" data-pat-mirror="v">Espejo V</button>
+                <select class="mirror-mode-sel" title="Modo de espejo (rotaciones físicas 0°/90°/180°/270°)" style="height:22px;font-size:10px;">
+                  <option value="rot180" selected>Espejo: pos+180°</option>
+                  <option value="pos">Espejo: solo pos.</option>
+                </select>
               </div>
               <div class="tb-group">
                 <span class="tb-label">Modif.</span>
@@ -1056,6 +1060,10 @@
               <button class="btn sm" data-frise-dir="3" title="Alt+←">←</button>
               <button class="btn sm" id="friseMirrorHBtn">Espejo H</button>
               <button class="btn sm" id="friseMirrorVBtn">Espejo V</button>
+              <select class="mirror-mode-sel" title="Modo de espejo (rotaciones físicas 0°/90°/180°/270°)" style="height:22px;font-size:10px;">
+                <option value="rot180" selected>Espejo: pos+180°</option>
+                <option value="pos">Espejo: solo pos.</option>
+              </select>
             </div>
             <div class="tb-group">
               <span class="tb-label">Modif.</span>
@@ -1280,6 +1288,7 @@ const state = {
   selectedImportedIdx: 0,
 
   clipboard: null, // { cols, rows, cells, slots }
+  mirrorMode: 'rot180', // 'rot180' | 'pos'
   favorites: [],   // motifs sauvegardés (y compris aléatoires)
 
   // Historial Undo / Redo
@@ -1379,6 +1388,7 @@ function mirrorCells(cells, cols, rows, selSet, axis) {
   if (!rect) return;
   const { minR, maxR, minC, maxC } = rect;
   const snap = cells.map(c => ({ ...c }));
+  const mode = state.mirrorMode || 'rot180';
   for (let r = minR; r <= maxR; r++) {
     for (let c = minC; c <= maxC; c++) {
       const srcR = axis === 'v' ? (maxR - (r - minR)) : r;
@@ -1386,12 +1396,21 @@ function mirrorCells(cells, cols, rows, selSet, axis) {
       const dstIdx = r * cols + c;
       const src = snap[srcR * cols + srcC];
       let rot = src.rot || 0;
-      if (axis === 'h' && (rot === 1 || rot === 3)) rot = (rot + 2) % 4;
-      if (axis === 'v' && (rot === 0 || rot === 2)) rot = (rot + 2) % 4;
+      if (mode === 'rot180') {
+        if (axis === 'h' && (rot === 1 || rot === 3)) rot = (rot + 2) % 4;
+        if (axis === 'v' && (rot === 0 || rot === 2)) rot = (rot + 2) % 4;
+      }
       cells[dstIdx] = { typeIdx: src.typeIdx, rot };
     }
   }
 }
+
+document.querySelectorAll('.mirror-mode-sel').forEach(sel => {
+  sel.addEventListener('change', e => {
+    state.mirrorMode = e.target.value;
+    document.querySelectorAll('.mirror-mode-sel').forEach(other => { other.value = state.mirrorMode; });
+  });
+});
 
 function copyGridSelection(cells, cols, rows, selSet, slots) {
   const rect = getSelectionRect(selSet, cols, rows);
