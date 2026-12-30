@@ -149,13 +149,45 @@
 
   .module-title span.tag { color: var(--text-muted); font-weight: 500; text-transform: none; }
   .module-title.collapsible { cursor: pointer; user-select: none; }
-  .module-title .chev { font-size: 10px; color: var(--text-muted); margin-left: 6px; }
+  .module-title .chev {
+    font-size: 16px; line-height: 1; font-weight: 700;
+    color: var(--text); margin-left: 6px; padding: 0 3px;
+    display: inline-block;
+  }
   .module.collapsed > :not(.module-title) { display: none !important; }
   .module.collapsed .module-title { border-bottom: none; padding-bottom: 0; }
   .edit-toolbar {
-    display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
-    background: var(--bg-panel); border: 1px solid var(--border); padding: 3px 6px;
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    background: var(--bg-panel); border: 1px solid var(--border);
+    padding: 5px 8px;
   }
+  .tb-group {
+    display: inline-flex; align-items: center; gap: 3px; flex-wrap: wrap;
+    padding-right: 6px; border-right: 1px solid var(--border-dark);
+  }
+  .tb-group:last-child { border-right: none; padding-right: 0; }
+  .tb-label {
+    font-size: 9px; font-weight: 700; text-transform: uppercase;
+    color: var(--text-muted); margin-right: 2px; letter-spacing: 0.04em;
+  }
+  .comp-tabs-bar {
+    display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+    padding: 4px 8px; background: #BFC6D0; border-bottom: 1px solid var(--border);
+  }
+  .comp-tab {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: var(--bg-input); border: 1px solid var(--border-dark);
+    padding: 2px 7px; font-size: 10px; font-weight: 600; color: var(--text);
+    cursor: pointer;
+  }
+  .comp-tab.active {
+    background: #1E2228; color: #FFFFFF; border-color: #111;
+  }
+  .comp-tab .del-comp {
+    background: transparent; border: none; color: inherit; cursor: pointer;
+    font-size: 11px; line-height: 1; padding: 0 2px; opacity: 0.7;
+  }
+  .comp-tab .del-comp:hover { opacity: 1; }
 
   .row {
     display: flex;
@@ -177,6 +209,17 @@
     padding: 2px 5px;
     height: 23px;
     outline: none;
+  }
+  select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    padding-right: 22px;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath fill='%231E2228' d='M2.5 4.5 L7 9.5 L11.5 4.5 Z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 5px center;
+    background-size: 11px 11px;
+    cursor: pointer;
   }
 
   input[type="color"] { padding: 1px; width: 42px; cursor: pointer; }
@@ -788,24 +831,36 @@
           <div class="canvas-wrap center-flex">
             <canvas id="patternCanvas" class="pat-cv" width="460" height="460"></canvas>
             <div id="patEditToolbar" class="edit-toolbar hidden">
-              <span class="stat-pill" id="patSelLabel">Selección: 0</span>
-              <button class="btn sm" id="patClearSelBtn" title="Esc">Deselec.</button>
-              <button class="btn sm" data-pat-sel="all" title="Ctrl/Cmd+A">Todo</button>
-              <button class="btn sm" data-pat-sel="row">Fila</button>
-              <button class="btn sm" data-pat-sel="col">Columna</button>
-              <span id="patBatchTiles" style="display:inline-flex;gap:3px;flex-wrap:wrap;"></span>
-              <button class="btn sm" id="patCopyBtn" title="Ctrl/Cmd+C">Copiar</button>
-              <button class="btn sm" id="patPasteBtn" title="Ctrl/Cmd+V">Pegar</button>
-              <button class="btn sm" data-pat-rot="plus90">+90°</button>
-              <button class="btn sm" data-pat-rot="set0">0°</button>
-              <button class="btn sm" data-pat-rot="set180">180°</button>
-              <button class="btn sm" data-pat-dir="0" title="Alt+↑">↑</button>
-              <button class="btn sm" data-pat-dir="1" title="Alt+→">→</button>
-              <button class="btn sm" data-pat-dir="2" title="Alt+↓">↓</button>
-              <button class="btn sm" data-pat-dir="3" title="Alt+←">←</button>
-              <button class="btn sm" data-pat-mirror="h">Espejo H</button>
-              <button class="btn sm" data-pat-mirror="v">Espejo V</button>
-              <button class="btn sm" id="patEraseBtn" title="Supr / Retroceso">Borrar</button>
+              <div class="tb-group">
+                <span class="tb-label">Sel.</span>
+                <span class="stat-pill" id="patSelLabel">0</span>
+                <button class="btn sm" id="patClearSelBtn" title="Esc">Deselec.</button>
+                <button class="btn sm" data-pat-sel="all" title="Ctrl/Cmd+A">Todo</button>
+                <button class="btn sm" data-pat-sel="row">Fila</button>
+                <button class="btn sm" data-pat-sel="col">Columna</button>
+              </div>
+              <div class="tb-group">
+                <span class="tb-label">Azulejos</span>
+                <span id="patBatchTiles" style="display:inline-flex;gap:3px;flex-wrap:wrap;"></span>
+              </div>
+              <div class="tb-group">
+                <span class="tb-label">Posición</span>
+                <button class="btn sm" data-pat-rot="plus90">+90°</button>
+                <button class="btn sm" data-pat-rot="set0">0°</button>
+                <button class="btn sm" data-pat-rot="set180">180°</button>
+                <button class="btn sm" data-pat-dir="0" title="Alt+↑">↑</button>
+                <button class="btn sm" data-pat-dir="1" title="Alt+→">→</button>
+                <button class="btn sm" data-pat-dir="2" title="Alt+↓">↓</button>
+                <button class="btn sm" data-pat-dir="3" title="Alt+←">←</button>
+                <button class="btn sm" data-pat-mirror="h">Espejo H</button>
+                <button class="btn sm" data-pat-mirror="v">Espejo V</button>
+              </div>
+              <div class="tb-group">
+                <span class="tb-label">Modif.</span>
+                <button class="btn sm" id="patCopyBtn" title="Ctrl/Cmd+C">Copiar</button>
+                <button class="btn sm" id="patPasteBtn" title="Ctrl/Cmd+V">Pegar</button>
+                <button class="btn sm" id="patEraseBtn" title="Supr / Retroceso">Borrar</button>
+              </div>
             </div>
             <div id="editHintBar" class="edit-hint hidden">
               Modo edición activo — pulsa <span class="kbd">? Atajos</span> para ver controles
@@ -892,12 +947,14 @@
             <option value="col-even">Vertical: cols impares ½</option>
           </select>
         </div>
-        <div class="row" style="flex-wrap:wrap;gap:6px;font-size:10px;">
-          <span class="muted">½ azulejo:</span>
-          <label><input type="checkbox" id="friseHalfTop"> 1.ª fila</label>
-          <label><input type="checkbox" id="friseHalfBottom"> Últ. fila</label>
-          <label><input type="checkbox" id="friseHalfLeft"> 1.ª col</label>
-          <label><input type="checkbox" id="friseHalfRight"> Últ. col</label>
+        <div style="display:flex;flex-direction:column;gap:4px;font-size:10px;background:var(--bg-input);border:1px solid var(--border);padding:5px 6px;">
+          <div style="font-weight:700;">Bordes cortados (medio azulejo ½):</div>
+          <div class="grid-2" style="gap:4px;">
+            <label><input type="checkbox" id="friseHalfTop"> Arriba (borde sup.)</label>
+            <label><input type="checkbox" id="friseHalfBottom"> Abajo (borde inf.)</label>
+            <label><input type="checkbox" id="friseHalfLeft"> Izquierda (borde izq.)</label>
+            <label><input type="checkbox" id="friseHalfRight"> Derecha (borde der.)</label>
+          </div>
         </div>
         <div class="row">
           <button class="btn sm" id="friseBuildBtn">Aplicar tamaño</button>
@@ -961,9 +1018,14 @@
           <div class="box-header">
             <span id="friseTitle">COMPOSICIÓN (20×8)</span>
             <div style="display:flex;align-items:center;gap:6px;">
-              
               <button class="btn sm" id="friseToggleGuideBtn">☰ Resumen</button>
             </div>
+          </div>
+          <div class="comp-tabs-bar" id="compTabsBar">
+            <div id="compTabsList" style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;"></div>
+            <button class="btn sm" id="renameCompBtn" title="Renombrar la composición activa">✎ Renombrar</button>
+            <button class="btn sm" id="newCompBtn" title="Crear nueva composición vacía">+ Nueva</button>
+            <button class="btn sm" id="dupCompBtn" title="Duplicar la composición actual">⧉ Duplicar</button>
           </div>
           <div class="canvas-wrap" id="friseScrollWrap">
             <div id="frisePanLayer">
@@ -971,25 +1033,37 @@
             </div>
           </div>
           <div id="friseEditToolbar" class="edit-toolbar" style="border-top:1px solid var(--border);border-left:none;border-right:none;border-bottom:none;">
-            <span class="stat-pill" id="friseSelLabel">Selección: Ninguna</span>
-            <button class="btn sm" id="friseClearSelBtn" title="Esc">Deselec.</button>
-            <button class="btn sm" id="friseSelAllBtn" title="Ctrl/Cmd+A">Todo</button>
-            <button class="btn sm" id="friseSelRowBtn">Fila</button>
-            <button class="btn sm" id="friseSelColBtn">Columna</button>
-            <span id="friseBatchTiles" style="display:inline-flex;gap:3px;flex-wrap:wrap;"></span>
-            <button class="btn sm" id="friseCopyBtn" title="Ctrl/Cmd+C">Copiar</button>
-            <button class="btn sm" id="frisePasteBtn" title="Ctrl/Cmd+V">Pegar</button>
-            <button class="btn sm" data-batch-rot="plus90">+90°</button>
-            <button class="btn sm" data-batch-rot="set0">0°</button>
-            <button class="btn sm" data-batch-rot="set180">180°</button>
-            <button class="btn sm" data-frise-dir="0" title="Alt+↑">↑</button>
-            <button class="btn sm" data-frise-dir="1" title="Alt+→">→</button>
-            <button class="btn sm" data-frise-dir="2" title="Alt+↓">↓</button>
-            <button class="btn sm" data-frise-dir="3" title="Alt+←">←</button>
-            <button class="btn sm" id="friseMirrorHBtn">Espejo H</button>
-            <button class="btn sm" id="friseMirrorVBtn">Espejo V</button>
-            <button class="btn sm" id="friseEraseBtn" title="Supr / Retroceso">Borrar</button>
-            <button class="btn sm primary" id="friseMakePatternBtn" title="Crea un patrón importado y favorito desde la selección">Hacer patrón de selección</button>
+            <div class="tb-group">
+              <span class="tb-label">Sel.</span>
+              <span class="stat-pill" id="friseSelLabel">Ninguna</span>
+              <button class="btn sm" id="friseClearSelBtn" title="Esc">Deselec.</button>
+              <button class="btn sm" id="friseSelAllBtn" title="Ctrl/Cmd+A">Todo</button>
+              <button class="btn sm" id="friseSelRowBtn">Fila</button>
+              <button class="btn sm" id="friseSelColBtn">Columna</button>
+            </div>
+            <div class="tb-group">
+              <span class="tb-label">Azulejos</span>
+              <span id="friseBatchTiles" style="display:inline-flex;gap:3px;flex-wrap:wrap;"></span>
+            </div>
+            <div class="tb-group">
+              <span class="tb-label">Posición</span>
+              <button class="btn sm" data-batch-rot="plus90">+90°</button>
+              <button class="btn sm" data-batch-rot="set0">0°</button>
+              <button class="btn sm" data-batch-rot="set180">180°</button>
+              <button class="btn sm" data-frise-dir="0" title="Alt+↑">↑</button>
+              <button class="btn sm" data-frise-dir="1" title="Alt+→">→</button>
+              <button class="btn sm" data-frise-dir="2" title="Alt+↓">↓</button>
+              <button class="btn sm" data-frise-dir="3" title="Alt+←">←</button>
+              <button class="btn sm" id="friseMirrorHBtn">Espejo H</button>
+              <button class="btn sm" id="friseMirrorVBtn">Espejo V</button>
+            </div>
+            <div class="tb-group">
+              <span class="tb-label">Modif.</span>
+              <button class="btn sm" id="friseCopyBtn" title="Ctrl/Cmd+C">Copiar</button>
+              <button class="btn sm" id="frisePasteBtn" title="Ctrl/Cmd+V">Pegar</button>
+              <button class="btn sm" id="friseEraseBtn" title="Supr / Retroceso">Borrar</button>
+              <button class="btn sm primary" id="friseMakePatternBtn" title="Crea un patrón importado y favorito desde la selección">Hacer patrón de selección</button>
+            </div>
           </div>
         </div>
 
@@ -1190,6 +1264,8 @@ const state = {
   friseCols: 20, friseRows: 8,
   friseOffset: 'none',
   friseHalfTop: false, friseHalfBottom: false, friseHalfLeft: false, friseHalfRight: false,
+  compositions: [],
+  activeCompIdx: 0,
   friseGroutColor: '#D8DCE2',
   friseGroutSize: 2,
   friseZoom: 44,
@@ -2556,6 +2632,151 @@ window.addEventListener('mouseup', () => {
   dragStart = null; dragMoved = false; shiftClicked = false; wasSoleSelected = false;
 });
 
+
+/* ---------- Múltiples composiciones por proyecto ---------- */
+function snapshotActiveComposition() {
+  return {
+    name: (state.compositions[state.activeCompIdx] && state.compositions[state.activeCompIdx].name) || `Propuesta ${state.activeCompIdx + 1}`,
+    friseCols: state.friseCols,
+    friseRows: state.friseRows,
+    friseOffset: state.friseOffset,
+    friseHalfTop: state.friseHalfTop,
+    friseHalfBottom: state.friseHalfBottom,
+    friseHalfLeft: state.friseHalfLeft,
+    friseHalfRight: state.friseHalfRight,
+    friseGroutColor: state.friseGroutColor,
+    friseGroutSize: state.friseGroutSize,
+    friseCells: state.friseCells.map(c => ({ typeIdx: c.typeIdx, rot: c.rot }))
+  };
+}
+
+function syncCurrentCompToList() {
+  if (!state.compositions.length) {
+    state.compositions.push({ ...snapshotActiveComposition(), name: 'Propuesta 1' });
+    state.activeCompIdx = 0;
+  } else {
+    state.compositions[state.activeCompIdx] = snapshotActiveComposition();
+  }
+}
+
+function loadCompositionAt(idx) {
+  if (idx < 0 || idx >= state.compositions.length) return;
+  syncCurrentCompToList();
+  state.activeCompIdx = idx;
+  const c = state.compositions[idx];
+  state.friseCols = c.friseCols || 20;
+  state.friseRows = c.friseRows || 8;
+  state.friseOffset = c.friseOffset || 'none';
+  state.friseHalfTop = !!c.friseHalfTop;
+  state.friseHalfBottom = !!c.friseHalfBottom;
+  state.friseHalfLeft = !!c.friseHalfLeft;
+  state.friseHalfRight = !!c.friseHalfRight;
+  state.friseGroutColor = c.friseGroutColor || '#D8DCE2';
+  state.friseGroutSize = c.friseGroutSize !== undefined ? c.friseGroutSize : 2;
+  state.friseCells = Array.isArray(c.friseCells) && c.friseCells.length === state.friseCols * state.friseRows
+    ? c.friseCells.map(x => ({ typeIdx: x.typeIdx, rot: x.rot }))
+    : [];
+  state.friseSelected.clear();
+  state.friseExtraSelected.clear();
+
+  document.getElementById('friseCols').value = String(state.friseCols);
+  document.getElementById('friseRows').value = String(state.friseRows);
+  document.getElementById('friseOffsetSel').value = state.friseOffset;
+  document.getElementById('friseHalfTop').checked = state.friseHalfTop;
+  document.getElementById('friseHalfBottom').checked = state.friseHalfBottom;
+  document.getElementById('friseHalfLeft').checked = state.friseHalfLeft;
+  document.getElementById('friseHalfRight').checked = state.friseHalfRight;
+  document.getElementById('friseGroutColor').value = state.friseGroutColor;
+  document.getElementById('friseGroutSize').value = String(state.friseGroutSize);
+
+  renderCompTabs();
+  renderFrise();
+}
+
+function renderCompTabs() {
+  const list = document.getElementById('compTabsList');
+  if (!list) return;
+  if (!state.compositions.length) syncCurrentCompToList();
+  list.innerHTML = '';
+  state.compositions.forEach((c, i) => {
+    const tab = document.createElement('div');
+    tab.className = 'comp-tab' + (i === state.activeCompIdx ? ' active' : '');
+    tab.innerHTML = `<span>${c.name || ('Propuesta ' + (i + 1))}</span>${state.compositions.length > 1 ? '<button class="del-comp" title="Eliminar propuesta">×</button>' : ''}`;
+    tab.addEventListener('click', e => {
+      if (e.target.classList.contains('del-comp')) return;
+      loadCompositionAt(i);
+    });
+    tab.addEventListener('dblclick', () => {
+      const next = prompt('Nombre de la composición:', c.name || `Propuesta ${i + 1}`);
+      if (next && next.trim()) {
+        state.compositions[i].name = next.trim();
+        renderCompTabs();
+        scheduleAutoSave();
+      }
+    });
+    const delBtn = tab.querySelector('.del-comp');
+    if (delBtn) {
+      delBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        if (state.compositions.length <= 1) return;
+        state.compositions.splice(i, 1);
+        const nextIdx = Math.min(i, state.compositions.length - 1);
+        state.activeCompIdx = nextIdx;
+        const nc = state.compositions[nextIdx];
+        state.friseCols = nc.friseCols || 20;
+        state.friseRows = nc.friseRows || 8;
+        state.friseCells = (nc.friseCells || []).map(x => ({ ...x }));
+        state.friseOffset = nc.friseOffset || 'none';
+        state.friseHalfTop = !!nc.friseHalfTop;
+        state.friseHalfBottom = !!nc.friseHalfBottom;
+        state.friseHalfLeft = !!nc.friseHalfLeft;
+        state.friseHalfRight = !!nc.friseHalfRight;
+        renderCompTabs();
+        renderFrise();
+        scheduleAutoSave();
+      });
+    }
+    list.appendChild(tab);
+  });
+}
+
+document.getElementById('renameCompBtn').addEventListener('click', () => {
+  syncCurrentCompToList();
+  const cur = state.compositions[state.activeCompIdx];
+  const next = prompt('Nuevo nombre para la composición:', cur.name || `Propuesta ${state.activeCompIdx + 1}`);
+  if (next && next.trim()) {
+    cur.name = next.trim();
+    renderCompTabs();
+    scheduleAutoSave();
+  }
+});
+
+document.getElementById('newCompBtn').addEventListener('click', () => {
+  syncCurrentCompToList();
+  const n = state.compositions.length + 1;
+  const cols = state.friseCols, rows = state.friseRows;
+  const blankCells = Array.from({ length: cols * rows }, (_, i) => ({ typeIdx: i % Math.min(2, state.friseSlots.length), rot: 0 }));
+  state.compositions.push({
+    name: `Propuesta ${n}`,
+    friseCols: cols, friseRows: rows,
+    friseOffset: 'none',
+    friseHalfTop: false, friseHalfBottom: false, friseHalfLeft: false, friseHalfRight: false,
+    friseGroutColor: state.friseGroutColor, friseGroutSize: state.friseGroutSize,
+    friseCells: blankCells
+  });
+  loadCompositionAt(state.compositions.length - 1);
+  scheduleAutoSave();
+});
+
+document.getElementById('dupCompBtn').addEventListener('click', () => {
+  syncCurrentCompToList();
+  const copy = JSON.parse(JSON.stringify(state.compositions[state.activeCompIdx]));
+  copy.name = `${copy.name} (copia)`;
+  state.compositions.push(copy);
+  loadCompositionAt(state.compositions.length - 1);
+  scheduleAutoSave();
+});
+
 /* Zoom / Vista completa */
 document.getElementById('friseZoomInBtn').addEventListener('click', () => { state.friseZoom = Math.min(120, state.friseZoom + 8); renderFrise(); });
 document.getElementById('friseZoomOutBtn').addEventListener('click', () => { state.friseZoom = Math.max(8, state.friseZoom - 8); renderFrise(); });
@@ -2885,6 +3106,8 @@ function serializeProject(name = 'Borrador automático') {
     friseGroutSize: state.friseGroutSize,
     friseSlots: state.friseSlots.map(s => ({ id: s.id, name: s.name, dataUrl: s.dataUrl || null })),
     friseCells: state.friseCells.map(c => ({ typeIdx: c.typeIdx, rot: c.rot })),
+    compositions: (() => { syncCurrentCompToList(); return state.compositions; })(),
+    activeCompIdx: state.activeCompIdx,
     importedPatterns: state.importedPatterns.map(ip => ({
       name: ip.name, cols: ip.cols, rows: ip.rows, cells: ip.cells.map(c => ({ ...c }))
     }))
@@ -2953,6 +3176,14 @@ async function applyProjectData(data) {
     initFrise();
   }
 
+  if (Array.isArray(data.compositions) && data.compositions.length) {
+    state.compositions = data.compositions;
+    state.activeCompIdx = Math.min(data.activeCompIdx || 0, state.compositions.length - 1);
+  } else {
+    state.compositions = [{ ...snapshotActiveComposition(), name: 'Propuesta 1' }];
+    state.activeCompIdx = 0;
+  }
+  renderCompTabs();
   onPatSlotChange();
   onFriseSlotChange();
   renderImportedList();
@@ -3535,6 +3766,8 @@ renderSlots('patSlotsGrid', state.patSlots, true, false, onPatSlotChange);
 onFriseSlotChange();
 generatePatterns();
 initFrise();
+syncCurrentCompToList();
+renderCompTabs();
 updateQuotaUI();
 updateUndoButtons();
 openDB().then(() => dbGet('projects', '__autosave__')).then(saved => {
