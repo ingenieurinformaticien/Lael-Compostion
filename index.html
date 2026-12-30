@@ -148,6 +148,14 @@
   }
 
   .module-title span.tag { color: var(--text-muted); font-weight: 500; text-transform: none; }
+  .module-title.collapsible { cursor: pointer; user-select: none; }
+  .module-title .chev { font-size: 10px; color: var(--text-muted); margin-left: 6px; }
+  .module.collapsed > :not(.module-title) { display: none !important; }
+  .module.collapsed .module-title { border-bottom: none; padding-bottom: 0; }
+  .edit-toolbar {
+    display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+    background: var(--bg-panel); border: 1px solid var(--border); padding: 3px 6px;
+  }
 
   .row {
     display: flex;
@@ -779,6 +787,26 @@
           </div>
           <div class="canvas-wrap center-flex">
             <canvas id="patternCanvas" class="pat-cv" width="460" height="460"></canvas>
+            <div id="patEditToolbar" class="edit-toolbar hidden">
+              <span class="stat-pill" id="patSelLabel">Selección: 0</span>
+              <button class="btn sm" id="patClearSelBtn" title="Esc">Deselec.</button>
+              <button class="btn sm" data-pat-sel="all" title="Ctrl/Cmd+A">Todo</button>
+              <button class="btn sm" data-pat-sel="row">Fila</button>
+              <button class="btn sm" data-pat-sel="col">Columna</button>
+              <span id="patBatchTiles" style="display:inline-flex;gap:3px;flex-wrap:wrap;"></span>
+              <button class="btn sm" id="patCopyBtn" title="Ctrl/Cmd+C">Copiar</button>
+              <button class="btn sm" id="patPasteBtn" title="Ctrl/Cmd+V">Pegar</button>
+              <button class="btn sm" data-pat-rot="plus90">+90°</button>
+              <button class="btn sm" data-pat-rot="set0">0°</button>
+              <button class="btn sm" data-pat-rot="set180">180°</button>
+              <button class="btn sm" data-pat-dir="0" title="Alt+↑">↑</button>
+              <button class="btn sm" data-pat-dir="1" title="Alt+→">→</button>
+              <button class="btn sm" data-pat-dir="2" title="Alt+↓">↓</button>
+              <button class="btn sm" data-pat-dir="3" title="Alt+←">←</button>
+              <button class="btn sm" data-pat-mirror="h">Espejo H</button>
+              <button class="btn sm" data-pat-mirror="v">Espejo V</button>
+              <button class="btn sm" id="patEraseBtn" title="Supr / Retroceso">Borrar</button>
+            </div>
             <div id="editHintBar" class="edit-hint hidden">
               Modo edición activo — pulsa <span class="kbd">? Atajos</span> para ver controles
             </div>
@@ -801,6 +829,8 @@
             <button class="subtab-btn" data-subtab="geometric">Geométricos</button>
             <button class="subtab-btn" data-subtab="random">Aleatorios</button>
             <button class="subtab-btn" data-subtab="custom">Mis patrones (<span id="customCountSpan">0</span>)</button>
+            <button class="subtab-btn" data-subtab="favorites">Favoritos (<span id="favCountSpan">0</span>)</button>
+            <button class="btn sm" id="saveCurrentFavoriteBtn" title="Guardar motivo actual (incluidos aleatorios) en Favoritos">★ Guardar favorito</button>
             <button class="btn sm hidden" id="regenRandomBtn">↻ Nuevos aleatorios</button>
           </div>
           <div style="display:flex;align-items:center;gap:5px;">
@@ -862,6 +892,13 @@
             <option value="col-even">Vertical: cols impares ½</option>
           </select>
         </div>
+        <div class="row" style="flex-wrap:wrap;gap:6px;font-size:10px;">
+          <span class="muted">½ azulejo:</span>
+          <label><input type="checkbox" id="friseHalfTop"> 1.ª fila</label>
+          <label><input type="checkbox" id="friseHalfBottom"> Últ. fila</label>
+          <label><input type="checkbox" id="friseHalfLeft"> 1.ª col</label>
+          <label><input type="checkbox" id="friseHalfRight"> Últ. col</label>
+        </div>
         <div class="row">
           <button class="btn sm" id="friseBuildBtn">Aplicar tamaño</button>
           <span class="muted" id="friseSurfaceLabel">3.0×1.2 m (3.60 m²)</span>
@@ -882,28 +919,10 @@
         </div>
       </section>
 
-      <section class="module">
-        <div class="module-title">4. Edición por lote <span class="tag">Esc = desel.</span></div>
-        <div class="row">
-          <span class="stat-pill" id="friseSelLabel">Selección: Ninguna</span>
-          <button class="btn sm" id="friseClearSelBtn">Deseleccionar</button>
-        </div>
-        <div class="row">
-          <button class="btn sm" id="friseSelAllBtn">Todo (Cmd+A)</button>
-          <button class="btn sm" id="friseSelRowBtn">Fila</button>
-          <button class="btn sm" id="friseSelColBtn">Columna</button>
-          <button class="btn sm" id="friseEraseBtn" title="Borrar selección (Tecla Supr / Retroceso)">Borrar</button>
-        </div>
-        <div class="grid-wrap" id="friseBatchTiles"></div>
-        <div class="grid-3">
-          <button class="btn sm" data-batch-rot="plus90">+90°</button>
-          <button class="btn sm" data-batch-rot="set0">0°</button>
-          <button class="btn sm" data-batch-rot="set180">180°</button>
-        </div>
-      </section>
+
 
       <section class="module">
-        <div class="module-title">5. Junta y Vista</div>
+        <div class="module-title">4. Junta y Vista</div>
         <div class="row">
           <label for="friseGroutColor">Color de junta</label>
           <div style="display:flex;align-items:center;gap:6px;">
@@ -950,6 +969,27 @@
             <div id="frisePanLayer">
               <canvas id="friseCanvas" class="main-cv editable" width="880" height="352"></canvas>
             </div>
+          </div>
+          <div id="friseEditToolbar" class="edit-toolbar" style="border-top:1px solid var(--border);border-left:none;border-right:none;border-bottom:none;">
+            <span class="stat-pill" id="friseSelLabel">Selección: Ninguna</span>
+            <button class="btn sm" id="friseClearSelBtn" title="Esc">Deselec.</button>
+            <button class="btn sm" id="friseSelAllBtn" title="Ctrl/Cmd+A">Todo</button>
+            <button class="btn sm" id="friseSelRowBtn">Fila</button>
+            <button class="btn sm" id="friseSelColBtn">Columna</button>
+            <span id="friseBatchTiles" style="display:inline-flex;gap:3px;flex-wrap:wrap;"></span>
+            <button class="btn sm" id="friseCopyBtn" title="Ctrl/Cmd+C">Copiar</button>
+            <button class="btn sm" id="frisePasteBtn" title="Ctrl/Cmd+V">Pegar</button>
+            <button class="btn sm" data-batch-rot="plus90">+90°</button>
+            <button class="btn sm" data-batch-rot="set0">0°</button>
+            <button class="btn sm" data-batch-rot="set180">180°</button>
+            <button class="btn sm" data-frise-dir="0" title="Alt+↑">↑</button>
+            <button class="btn sm" data-frise-dir="1" title="Alt+→">→</button>
+            <button class="btn sm" data-frise-dir="2" title="Alt+↓">↓</button>
+            <button class="btn sm" data-frise-dir="3" title="Alt+←">←</button>
+            <button class="btn sm" id="friseMirrorHBtn">Espejo H</button>
+            <button class="btn sm" id="friseMirrorVBtn">Espejo V</button>
+            <button class="btn sm" id="friseEraseBtn" title="Supr / Retroceso">Borrar</button>
+            <button class="btn sm primary" id="friseMakePatternBtn" title="Crea un patrón importado y favorito desde la selección">Hacer patrón de selección</button>
           </div>
         </div>
 
@@ -1149,6 +1189,7 @@ const state = {
   friseSlots: [makeSlot(0), makeSlot(1), makeSlot(2), makeSlot(3)],
   friseCols: 20, friseRows: 8,
   friseOffset: 'none',
+  friseHalfTop: false, friseHalfBottom: false, friseHalfLeft: false, friseHalfRight: false,
   friseGroutColor: '#D8DCE2',
   friseGroutSize: 2,
   friseZoom: 44,
@@ -1161,6 +1202,9 @@ const state = {
   friseExtraSelected: new Set(),
   importedPatterns: [],
   selectedImportedIdx: 0,
+
+  clipboard: null, // { cols, rows, cells, slots }
+  favorites: [],   // motifs sauvegardés (y compris aléatoires)
 
   // Historial Undo / Redo
   history: [],
@@ -1246,6 +1290,74 @@ function updatePanCursor() {
   fWrap.classList.toggle('pan-mode', state.frisePanMode || spaceHeld);
 }
 
+function getSelectionRect(selSet, cols, rows) {
+  const idxs = Array.from(selSet).filter(i => typeof i === 'number' && i >= 0 && i < cols * rows);
+  if (!idxs.length) return null;
+  const rs = idxs.map(i => Math.floor(i / cols));
+  const cs = idxs.map(i => i % cols);
+  return { minR: Math.min(...rs), maxR: Math.max(...rs), minC: Math.min(...cs), maxC: Math.max(...cs), idxs };
+}
+
+function mirrorCells(cells, cols, rows, selSet, axis) {
+  const rect = getSelectionRect(selSet, cols, rows);
+  if (!rect) return;
+  const { minR, maxR, minC, maxC } = rect;
+  const snap = cells.map(c => ({ ...c }));
+  for (let r = minR; r <= maxR; r++) {
+    for (let c = minC; c <= maxC; c++) {
+      const srcR = axis === 'v' ? (maxR - (r - minR)) : r;
+      const srcC = axis === 'h' ? (maxC - (c - minC)) : c;
+      const dstIdx = r * cols + c;
+      const src = snap[srcR * cols + srcC];
+      let rot = src.rot || 0;
+      if (axis === 'h' && (rot === 1 || rot === 3)) rot = (rot + 2) % 4;
+      if (axis === 'v' && (rot === 0 || rot === 2)) rot = (rot + 2) % 4;
+      cells[dstIdx] = { typeIdx: src.typeIdx, rot };
+    }
+  }
+}
+
+function copyGridSelection(cells, cols, rows, selSet, slots) {
+  const rect = getSelectionRect(selSet, cols, rows);
+  if (!rect) return false;
+  const h = rect.maxR - rect.minR + 1;
+  const w = rect.maxC - rect.minC + 1;
+  const sub = [];
+  for (let r = 0; r < h; r++) {
+    for (let c = 0; c < w; c++) {
+      const cell = cells[(rect.minR + r) * cols + (rect.minC + c)];
+      sub.push({ ...cell });
+    }
+  }
+  state.clipboard = {
+    cols: w, rows: h, cells: sub,
+    slots: slots.map(s => ({ name: s.name, dataUrl: s.dataUrl || null }))
+  };
+  return true;
+}
+
+function pasteGridSelection(cells, cols, rows, selSet) {
+  if (!state.clipboard) return false;
+  const { cols: w, rows: h, cells: sub } = state.clipboard;
+  const rect = getSelectionRect(selSet, cols, rows);
+  const anchorR = rect ? rect.minR : 0;
+  const anchorC = rect ? rect.minC : 0;
+  const nextSel = new Set();
+  for (let r = 0; r < h; r++) {
+    for (let c = 0; c < w; c++) {
+      const tr = anchorR + r, tc = anchorC + c;
+      if (tr < rows && tc < cols) {
+        const idx = tr * cols + tc;
+        cells[idx] = { ...sub[r * w + c] };
+        nextSel.add(idx);
+      }
+    }
+  }
+  selSet.clear();
+  nextSel.forEach(i => selSet.add(i));
+  return true;
+}
+
 window.addEventListener('keydown', e => {
   const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
   const inInput = (tag === 'input' || tag === 'textarea' || tag === 'select');
@@ -1269,6 +1381,13 @@ window.addEventListener('keydown', e => {
       state.patSelected = new Set(state.customPattern.map((_, i) => i));
       renderSelectedPattern();
       return;
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c' && state.patSelected.size) {
+      e.preventDefault(); copyGridSelection(state.customPattern, state.cols, state.rows, state.patSelected, state.patSlots); return;
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v' && state.clipboard) {
+      e.preventDefault(); pasteGridSelection(state.customPattern, state.cols, state.rows, state.patSelected);
+      renderSelectedPattern(); snapshotState(); return;
     }
     if ((e.key === 'Backspace' || e.key === 'Delete') && state.patSelected.size) {
       e.preventDefault();
@@ -1320,6 +1439,13 @@ window.addEventListener('keydown', e => {
       state.friseSelected = new Set(state.friseCells.map((_, i) => i));
       renderFrise();
       return;
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c' && state.friseSelected.size) {
+      e.preventDefault(); copyGridSelection(state.friseCells, state.friseCols, state.friseRows, state.friseSelected, state.friseSlots); return;
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v' && state.clipboard) {
+      e.preventDefault(); pasteGridSelection(state.friseCells, state.friseCols, state.friseRows, state.friseSelected);
+      renderFrise(); snapshotState(); return;
     }
     if ((e.key === 'Backspace' || e.key === 'Delete') && state.friseSelected.size) {
       e.preventDefault();
@@ -1514,10 +1640,17 @@ function drawGrid(canvas, cols, rows, cells, slots, opts) {
   const showRuler = !!opts.showRuler;
   const margin = showRuler ? Math.max(18, Math.min(24, Math.round(cellW * 0.45))) : 0;
 
+  const clipTop = opts.halfTop ? cellW / 2 : 0;
+  const clipBottom = opts.halfBottom ? cellW / 2 : 0;
+  const clipLeft = opts.halfLeft ? cellW / 2 : 0;
+  const clipRight = opts.halfRight ? cellW / 2 : 0;
+
   const gridW = Math.round(cols * cellW);
   const gridH = Math.round(rows * cellW);
-  canvas.width = Math.round(margin + gridW);
-  canvas.height = Math.round(margin + gridH);
+  const visW = Math.max(10, Math.round(gridW - clipLeft - clipRight));
+  const visH = Math.max(10, Math.round(gridH - clipTop - clipBottom));
+  canvas.width = Math.round(margin + visW);
+  canvas.height = Math.round(margin + visH);
 
   // Fondo transparente en la zona de coordenadas (o blanco solo para exportación plano JPG)
   if (opts.planOnly) {
@@ -1527,9 +1660,9 @@ function drawGrid(canvas, cols, rows, cells, slots, opts) {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
   }
 
-  // Junta solo dentro del área exacta de azulejos
+  // Junta solo dentro del área exacta visible de azulejos
   ctx.fillStyle = opts.planOnly ? '#FFFFFF' : (opts.groutColor || '#D8DCE2');
-  ctx.fillRect(margin, margin, gridW, gridH);
+  ctx.fillRect(margin, margin, visW, visH);
 
   // Coordenadas discretas flotando sin caja ni línea exterior
   if (showRuler) {
@@ -1539,10 +1672,12 @@ function drawGrid(canvas, cols, rows, cells, slots, opts) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     for (let c = 0; c < cols; c++) {
-      ctx.fillText(String(c + 1), margin + c * cellW + cellW / 2, margin / 2);
+      const cx = margin + c * cellW + cellW / 2 - clipLeft;
+      if (cx >= margin && cx <= margin + visW) ctx.fillText(String(c + 1), cx, margin / 2);
     }
     for (let r = 0; r < rows; r++) {
-      ctx.fillText(slotLabel(r), margin / 2, margin + r * cellW + cellW / 2);
+      const ry = margin + r * cellW + cellW / 2 - clipTop;
+      if (ry >= margin && ry <= margin + visH) ctx.fillText(slotLabel(r), margin / 2, ry);
     }
     ctx.textAlign = 'start';
     ctx.textBaseline = 'alphabetic';
@@ -1550,8 +1685,9 @@ function drawGrid(canvas, cols, rows, cells, slots, opts) {
 
   ctx.save();
   ctx.beginPath();
-  ctx.rect(margin, margin, gridW, gridH);
+  ctx.rect(margin, margin, visW, visH);
   ctx.clip();
+  ctx.translate(-clipLeft, -clipTop);
 
   const isColOffset = (offsetMode === 'col-odd' || offsetMode === 'col-even');
   const rCount = isColOffset ? rows + 1 : rows;
@@ -1674,9 +1810,29 @@ function autoFillQuota() {
   updateQuotaUI();
 }
 
+function renderPatBatchButtons() {
+  const box = document.getElementById('patBatchTiles');
+  if (!box) return;
+  box.innerHTML = '';
+  state.patSlots.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.className = 'btn sm';
+    b.textContent = s.name;
+    b.style.minWidth = '26px';
+    b.title = `Cambiar selección a ${s.name}`;
+    b.addEventListener('click', () => {
+      if (!state.customPattern || !state.patSelected.size) return;
+      state.patSelected.forEach(idx => { state.customPattern[idx].typeIdx = i; });
+      renderSelectedPattern(); snapshotState();
+    });
+    box.appendChild(b);
+  });
+}
+
 function onPatSlotChange() {
   document.getElementById('patSlotCountTag').textContent = `${state.patSlots.length} tipos`;
   renderSlots('patSlotsGrid', state.patSlots, true, true, onPatSlotChange);
+  renderPatBatchButtons();
   updateQuotaUI(); renderSelectedPattern(); renderPatternsGrid();
 }
 
@@ -1814,6 +1970,10 @@ function renderSelectedPattern() {
   const cellPx = Math.max(48, Math.floor(420 / Math.max(state.cols, state.rows)));
   canvas.classList.toggle('editable', state.editMode);
   document.getElementById('editHintBar').classList.toggle('hidden', !state.editMode);
+  document.getElementById('patEditToolbar').classList.toggle('hidden', !state.editMode);
+  const patSelLbl = document.getElementById('patSelLabel');
+  if (patSelLbl) patSelLbl.textContent = state.patSelected.size ? `Selección: ${state.patSelected.size}` : 'Selección: 0';
+  renderPatBatchButtons();
   document.getElementById('saveCustomPatternBtn').classList.toggle('hidden', !state.editMode);
   document.getElementById('toggleEditModeBtn').classList.toggle('dark-active', state.editMode);
   document.getElementById('patStage').classList.toggle('with-guide', state.showPatGuide);
@@ -1923,7 +2083,84 @@ function handlePatClick(e, forceTile) {
     renderSelectedPattern();
   }
 }
-document.getElementById('patternCanvas').addEventListener('click', e => handlePatClick(e, false));
+let patDragStart = null, patDragMoved = false, patAltOrCtrl = false, patWasSoleSelected = false;
+function hitPat(e) {
+  const cv = document.getElementById('patternCanvas');
+  const rct = cv.getBoundingClientRect();
+  const x = ((e.clientX - rct.left) / rct.width) * cv.width;
+  const y = ((e.clientY - rct.top) / rct.height) * cv.height;
+  const cellH = cv.height / state.rows;
+  const patColOff = state.patOffset === 'col-odd' || state.patOffset === 'col-even';
+  const rawCol = Math.floor(x / cellH);
+  const colShifted = patColOff && ((state.patOffset === 'col-odd' && rawCol % 2 === 1) || (state.patOffset === 'col-even' && rawCol % 2 === 0));
+  const row = Math.floor((colShifted ? y + cellH / 2 : y) / cellH);
+  const shifted = !patColOff && isRowOffset(row, state.patOffset);
+  const col = Math.floor((shifted ? x + cellH / 2 : x) / cellH);
+  const isWrapEdge = (shifted && col === state.cols) || (colShifted && row === state.rows);
+  if (row < 0 || col < 0 || (!isWrapEdge && (row >= state.rows || col >= state.cols))) return null;
+  const idx = Math.min(row, state.rows - 1) * state.cols + Math.min(col, state.cols - 1);
+  return { row, col, idx, isWrapEdge, vKey: `${row}:${col}` };
+}
+
+document.getElementById('patternCanvas').addEventListener('mousedown', e => {
+  if (!state.editMode || !state.customPattern || e.button !== 0) return;
+  const hit = hitPat(e);
+  if (!hit) return;
+  patDragMoved = false;
+  if (e.ctrlKey || e.metaKey) {
+    e.preventDefault();
+    patAltOrCtrl = true;
+    patDragStart = null;
+    handlePatClick(e, true);
+    return;
+  }
+  if (e.altKey) {
+    e.preventDefault();
+    patAltOrCtrl = true;
+    patDragStart = null;
+    const set = hit.isWrapEdge ? state.patExtraSelected : state.patSelected;
+    const key = hit.isWrapEdge ? hit.vKey : hit.idx;
+    if (set.has(key)) set.delete(key); else set.add(key);
+    renderSelectedPattern();
+    return;
+  }
+  patAltOrCtrl = false;
+  patDragStart = hit.isWrapEdge ? null : hit;
+  patWasSoleSelected = hit.isWrapEdge
+    ? (state.patSelected.size === 0 && state.patExtraSelected.size === 1 && state.patExtraSelected.has(hit.vKey))
+    : (state.patExtraSelected.size === 0 && state.patSelected.size === 1 && state.patSelected.has(hit.idx));
+  state.patSelected.clear();
+  state.patExtraSelected.clear();
+  if (hit.isWrapEdge) state.patExtraSelected.add(hit.vKey);
+  else state.patSelected.add(hit.idx);
+  renderSelectedPattern();
+});
+
+window.addEventListener('mousemove', e => {
+  if (!patDragStart || !state.editMode || !state.customPattern) return;
+  const hit = hitPat(e);
+  if (!hit) return;
+  if (hit.idx !== patDragStart.idx) patDragMoved = true;
+  const r0 = Math.min(patDragStart.row, hit.row), r1 = Math.max(patDragStart.row, hit.row);
+  const c0 = Math.min(patDragStart.col, hit.col), c1 = Math.max(patDragStart.col, hit.col);
+  state.patSelected.clear();
+  state.patExtraSelected.clear();
+  for (let r = r0; r <= r1; r++) {
+    for (let c = c0; c <= c1; c++) {
+      state.patSelected.add(r * state.cols + c);
+    }
+  }
+  renderSelectedPattern();
+});
+
+window.addEventListener('mouseup', () => {
+  if (patDragStart && !patDragMoved && !patAltOrCtrl && patWasSoleSelected && state.patSelected.size === 1) {
+    const idx = Array.from(state.patSelected)[0];
+    state.customPattern[idx].rot = (state.customPattern[idx].rot + 1) % 4;
+    renderSelectedPattern(); snapshotState();
+  }
+  patDragStart = null; patDragMoved = false; patAltOrCtrl = false; patWasSoleSelected = false;
+});
 document.getElementById('patternCanvas').addEventListener('contextmenu', e => { if (state.editMode) { e.preventDefault(); handlePatClick(e, true); } });
 
 document.getElementById('toggleEditModeBtn').addEventListener('click', () => {
@@ -2132,9 +2369,12 @@ function renderFrise() {
   applyPanTransform();
   drawGrid(fCv, state.friseCols, state.friseRows, state.friseCells, state.friseSlots, {
     cellPx: state.friseZoom, offsetMode: state.friseOffset, groutColor: state.friseGroutColor, groutSize: state.friseGroutSize,
-    showNumbers: false, showLabels: state.friseShowLabels, showArrows: state.friseShowArrows, colorMap: state.friseColorMap, extraCells: state.friseExtraCells, selectedSet: state.friseSelected, extraSelectedSet: state.friseExtraSelected, showRuler: true
+    showNumbers: false, showLabels: state.friseShowLabels, showArrows: state.friseShowArrows, colorMap: state.friseColorMap, extraCells: state.friseExtraCells, selectedSet: state.friseSelected, extraSelectedSet: state.friseExtraSelected, showRuler: true,
+    halfTop: state.friseHalfTop, halfBottom: state.friseHalfBottom, halfLeft: state.friseHalfLeft, halfRight: state.friseHalfRight
   });
-  const wM = (state.friseCols * TILE_CM) / 100, hM = (state.friseRows * TILE_CM) / 100;
+  const effCols = state.friseCols - (state.friseHalfLeft ? 0.5 : 0) - (state.friseHalfRight ? 0.5 : 0);
+  const effRows = state.friseRows - (state.friseHalfTop ? 0.5 : 0) - (state.friseHalfBottom ? 0.5 : 0);
+  const wM = (Math.max(0.5, effCols) * TILE_CM) / 100, hM = (Math.max(0.5, effRows) * TILE_CM) / 100;
   const area = (wM * hM).toFixed(2);
   const selArea = (state.friseSelected.size * 0.0225).toFixed(2);
   document.getElementById('friseSurfaceLabel').textContent = `${wM.toFixed(1)}×${hM.toFixed(1)} m (${area} m²)`;
@@ -2158,8 +2398,10 @@ let dragStart = null, dragMoved = false, shiftClicked = false, wasSoleSelected =
 function hitFrise(e) {
   const rct = fCv.getBoundingClientRect();
   const margin = Math.max(18, Math.min(24, Math.round(state.friseZoom * 0.45)));
-  const x = ((e.clientX - rct.left) / rct.width) * fCv.width - margin;
-  const y = ((e.clientY - rct.top) / rct.height) * fCv.height - margin;
+  const clipLeft = state.friseHalfLeft ? state.friseZoom / 2 : 0;
+  const clipTop = state.friseHalfTop ? state.friseZoom / 2 : 0;
+  const x = ((e.clientX - rct.left) / rct.width) * fCv.width - margin + clipLeft;
+  const y = ((e.clientY - rct.top) / rct.height) * fCv.height - margin + clipTop;
   if (x < 0 || y < 0) return null;
   const friseColOff = state.friseOffset === 'col-odd' || state.friseOffset === 'col-even';
   const rawCol = Math.floor(x / state.friseZoom);
@@ -2389,6 +2631,12 @@ document.getElementById('friseBuildBtn').addEventListener('click', () => {
   initFrise(); snapshotState();
 });
 document.getElementById('friseOffsetSel').addEventListener('change', e => { state.friseOffset = e.target.value; renderFrise(); });
+['Top', 'Bottom', 'Left', 'Right'].forEach(side => {
+  document.getElementById('friseHalf' + side).addEventListener('change', e => {
+    state['friseHalf' + side] = e.target.checked;
+    renderFrise();
+  });
+});
 document.getElementById('friseGroutColor').addEventListener('input', e => { state.friseGroutColor = e.target.value; renderFrise(); });
 document.getElementById('friseGroutSize').addEventListener('change', e => { state.friseGroutSize = +e.target.value; renderFrise(); });
 document.getElementById('frisePanModeCheck').addEventListener('change', e => { state.frisePanMode = e.target.checked; updatePanCursor(); renderFrise(); });
@@ -2625,6 +2873,11 @@ function serializeProject(name = 'Borrador automático') {
     rotMode: state.rotMode,
     patSlots: state.patSlots.map(s => ({ id: s.id, name: s.name, dataUrl: s.dataUrl || null, count: s.count || 0 })),
     customPatterns: state.patterns.filter(p => p.isCustom),
+    favorites: state.favorites.map(f => ({
+      ...f,
+      cells: f.cells.map(c => ({ ...c })),
+      slots: f.slots ? f.slots.map(s => ({ ...s })) : undefined
+    })),
     friseCols: state.friseCols,
     friseRows: state.friseRows,
     friseOffset: state.friseOffset,
@@ -2710,6 +2963,15 @@ async function applyProjectData(data) {
     document.getElementById('customCountSpan').textContent = customs.length;
     renderPatternsGrid();
     renderSelectedPattern();
+  }
+  if (Array.isArray(data.favorites)) {
+    state.favorites = data.favorites.map(f => ({
+      ...f,
+      cells: f.cells.map(c => ({ ...c })),
+      slots: f.slots ? f.slots.map(s => ({ ...s })) : undefined
+    }));
+    updateFavCount();
+    renderPatternsGrid();
   }
   renderFrise();
   snapshotState();
@@ -3103,6 +3365,170 @@ document.getElementById('closeShortcutsBtn').addEventListener('click', () => {
 document.getElementById('shortcutsModal').addEventListener('click', e => {
   if (e.target.id === 'shortcutsModal') document.getElementById('shortcutsModal').classList.add('hidden');
 });
+
+/* ---------- Parité outils Patrones (02) & Composición (03) ---------- */
+document.querySelectorAll('[data-pat-sel]').forEach(b => b.addEventListener('click', () => {
+  if (!state.customPattern) return;
+  const m = b.dataset.patSel;
+  if (m === 'all') state.patSelected = new Set(state.customPattern.map((_, i) => i));
+  if (m === 'row') {
+    const rs = new Set(Array.from(state.patSelected).map(i => Math.floor(i / state.cols)));
+    rs.forEach(r => { for (let c = 0; c < state.cols; c++) state.patSelected.add(r * state.cols + c); });
+  }
+  if (m === 'col') {
+    const cs = new Set(Array.from(state.patSelected).map(i => i % state.cols));
+    cs.forEach(c => { for (let r = 0; r < state.rows; r++) state.patSelected.add(r * state.cols + c); });
+  }
+  renderSelectedPattern();
+}));
+document.getElementById('patCopyBtn').addEventListener('click', () => state.customPattern && copyGridSelection(state.customPattern, state.cols, state.rows, state.patSelected, state.patSlots));
+document.getElementById('patPasteBtn').addEventListener('click', () => {
+  if (!state.customPattern || !state.clipboard) return;
+  pasteGridSelection(state.customPattern, state.cols, state.rows, state.patSelected);
+  renderSelectedPattern(); snapshotState();
+});
+document.querySelectorAll('[data-pat-rot]').forEach(b => b.addEventListener('click', () => {
+  if (!state.customPattern) return;
+  const m = b.dataset.patRot;
+  state.patSelected.forEach(i => {
+    if (m === 'plus90') state.customPattern[i].rot = (state.customPattern[i].rot + 1) % 4;
+    if (m === 'set0') state.customPattern[i].rot = 0;
+    if (m === 'set180') state.customPattern[i].rot = 2;
+  });
+  renderSelectedPattern(); snapshotState();
+}));
+document.querySelectorAll('[data-pat-dir]').forEach(b => b.addEventListener('click', () => {
+  if (!state.customPattern) return;
+  const rot = +b.dataset.patDir;
+  state.patSelected.forEach(i => { state.customPattern[i].rot = rot; });
+  renderSelectedPattern(); snapshotState();
+}));
+document.querySelectorAll('[data-pat-mirror]').forEach(b => b.addEventListener('click', () => {
+  if (!state.customPattern) return;
+  mirrorCells(state.customPattern, state.cols, state.rows, state.patSelected, b.dataset.patMirror);
+  renderSelectedPattern(); snapshotState();
+}));
+document.getElementById('patClearSelBtn').addEventListener('click', () => {
+  state.patSelected.clear();
+  state.patExtraSelected.clear();
+  renderSelectedPattern();
+});
+document.getElementById('patEraseBtn').addEventListener('click', () => {
+  if (!state.customPattern) return;
+  state.patSelected.forEach(i => { state.customPattern[i].typeIdx = -1; state.customPattern[i].rot = 0; });
+  renderSelectedPattern(); snapshotState();
+});
+
+document.getElementById('friseCopyBtn').addEventListener('click', () => copyGridSelection(state.friseCells, state.friseCols, state.friseRows, state.friseSelected, state.friseSlots));
+document.getElementById('frisePasteBtn').addEventListener('click', () => {
+  if (!state.clipboard) return;
+  pasteGridSelection(state.friseCells, state.friseCols, state.friseRows, state.friseSelected);
+  renderFrise(); snapshotState();
+});
+document.querySelectorAll('[data-frise-dir]').forEach(b => b.addEventListener('click', () => {
+  const rot = +b.dataset.friseDir;
+  state.friseSelected.forEach(i => { state.friseCells[i].rot = rot; });
+  renderFrise(); snapshotState();
+}));
+document.getElementById('friseMirrorHBtn').addEventListener('click', () => {
+  mirrorCells(state.friseCells, state.friseCols, state.friseRows, state.friseSelected, 'h');
+  renderFrise(); snapshotState();
+});
+document.getElementById('friseMirrorVBtn').addEventListener('click', () => {
+  mirrorCells(state.friseCells, state.friseCols, state.friseRows, state.friseSelected, 'v');
+  renderFrise(); snapshotState();
+});
+
+/* Bouton "Hacer patrón de selección" */
+document.getElementById('friseMakePatternBtn').addEventListener('click', async () => {
+  const rect = getSelectionRect(state.friseSelected, state.friseCols, state.friseRows);
+  if (!rect) return alert('Selecciona primero un bloque de azulejos en la composición.');
+  const w = rect.maxC - rect.minC + 1;
+  const h = rect.maxR - rect.minR + 1;
+  const cells = [];
+  for (let r = 0; r < h; r++) {
+    for (let c = 0; c < w; c++) {
+      cells.push({ ...state.friseCells[(rect.minR + r) * state.friseCols + (rect.minC + c)] });
+    }
+  }
+  const slotsSnap = state.friseSlots.map(s => ({ name: s.name, dataUrl: s.dataUrl || null }));
+  const name = `Selección ${w}×${h} #${state.importedPatterns.length + 1}`;
+  state.importedPatterns.push({
+    name, cols: w, rows: h,
+    offsetMode: state.friseOffset,
+    groutColor: state.friseGroutColor,
+    groutSize: state.friseGroutSize,
+    slots: slotsSnap,
+    cells
+  });
+  state.selectedImportedIdx = state.importedPatterns.length - 1;
+  renderImportedList();
+
+  const favEntry = {
+    id: 'fav_' + Date.now(),
+    name, folder: 'Favoritos', cols: w, rows: h,
+    cells, slots: slotsSnap, date: new Date().toISOString()
+  };
+  state.favorites.unshift(favEntry);
+  await dbPut('patterns', favEntry);
+  updateFavCount();
+  scheduleAutoSave();
+});
+
+/* Accordéon sur tous les modules de barre latérale */
+document.querySelectorAll('.sidebar .module .module-title').forEach(title => {
+  title.classList.add('collapsible');
+  const chev = document.createElement('span');
+  chev.className = 'chev';
+  chev.textContent = '▾';
+  title.appendChild(chev);
+  title.addEventListener('click', () => {
+    const mod = title.parentElement;
+    mod.classList.toggle('collapsed');
+    chev.textContent = mod.classList.contains('collapsed') ? '▸' : '▾';
+  });
+});
+
+function updateFavCount() {
+  const el = document.getElementById('favCountSpan');
+  if (el) el.textContent = state.favorites.length;
+}
+
+/* Sauvegarde du motif courant (y compris aléatoires) en Favoritos / Mis patrones */
+document.getElementById('saveCurrentFavoriteBtn').addEventListener('click', async () => {
+  const cur = getCurrentPattern();
+  if (!cur) return alert('No hay patrón activo.');
+  const entry = {
+    id: 'fav_' + Date.now(),
+    name: `Favorito ${state.cols}×${state.rows} #${state.favorites.length + 1}`,
+    folder: 'Favoritos',
+    cols: state.cols,
+    rows: state.rows,
+    cells: cur.cells.map(c => ({ ...c })),
+    slots: state.patSlots.map(s => ({ name: s.name, dataUrl: s.dataUrl || null })),
+    isCustom: true,
+    isFavorite: true,
+    date: new Date().toISOString()
+  };
+  state.favorites.unshift(entry);
+  state.patterns.unshift({ ...entry, isGeometric: false, isRandom: false });
+  if (!patFolders.includes('Favoritos')) {
+    patFolders.unshift('Favoritos');
+    writeFolders('lael_pat_folders', patFolders);
+  }
+  await dbPut('patterns', entry);
+  document.getElementById('customCountSpan').textContent = state.patterns.filter(p => p.isCustom).length;
+  updateFavCount();
+  renderPatternsGrid();
+  renderLibPatterns();
+});
+
+/* Extension du filtre de sous-onglets pour inclure "favorites" */
+const _origGetFilteredPatterns = getFilteredPatterns;
+getFilteredPatterns = function() {
+  if (state.subtab === 'favorites') return state.favorites;
+  return _origGetFilteredPatterns();
+};
 
 /* Inicio */
 renderSlots('patSlotsGrid', state.patSlots, true, false, onPatSlotChange);
